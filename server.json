@@ -1,0 +1,18 @@
+{
+  "$schema": "https://static.modelcontextprotocol.io/schemas/2025-12-11/server.schema.json",
+  "name": "com.3doptix/optical-design",
+  "title": "3DOptix",
+  "description": "Optical design and simulation — build setups, place optics, run ray-trace simulations and analyse results on the 3DOptix platform.",
+  "version": "1.0.0",
+  "repository": {
+    "url": "https://github.com/3doptix/skills",
+    "source": "github"
+  },
+  "websiteUrl": "https://www.3doptix.com",
+  "remotes": [
+    {
+      "type": "streamable-http",
+      "url": "https://mcp.3doptix.com"
+    }
+  ]
+}
