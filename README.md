@@ -30,7 +30,9 @@ codex plugin add 3doptix@3doptix
 
 ### Just the MCP server
 
-If you only want the tools and not the workflow guidance, add the server directly:
+If you only want the tools and not the workflow guidance, the server is listed in the
+[MCP Registry](https://registry.modelcontextprotocol.io) as `com.3doptix/optical-design`, or add
+it directly:
 
 ```bash
 claude mcp add --transport http 3doptix https://mcp.3doptix.com
