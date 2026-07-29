@@ -34,6 +34,9 @@
     "websiteURL": "https://www.3doptix.com",
     "privacyPolicyURL": "https://www.3doptix.com/privacy-policy",
     "termsOfServiceURL": "https://www.3doptix.com/term-conditions-of-use/",
+    "brandColor": "#2E3333",
+    "composerIcon": "./assets/icon-512.png",
+    "logo": "./assets/icon-512.png",
     "defaultPrompt": [
       "Build a 2-lens beam expander in 3DOptix and check the output collimation.",
       "Import my Zemax file into 3DOptix and run a spot diagram."

@@ -218,6 +218,21 @@ function validateManifests(skillDirs) {
     fail('server.json has no remotes[] entry');
   }
 
+  // Asset paths in the Codex interface block are relative to the plugin root. A missing file
+  // shows up as a broken image in the store listing rather than as an install error, so it is
+  // easy to ship and hard to notice.
+  const iface = codex.interface || {};
+  for (const key of ['composerIcon', 'logo']) {
+    const rel = iface[key];
+    if (!rel) continue;
+    const abs = path.join(ROOT, rel.replace(/^\.\//, ''));
+    if (!fs.existsSync(abs)) {
+      fail(`.codex-plugin/plugin.json ${key} points at "${rel}", which does not exist`);
+    } else {
+      note(`asset      ${key} -> ${rel}`);
+    }
+  }
+
   note(`skills     ${skillDirs.length} shipping: ${skillDirs.join(', ')}`);
 }
 

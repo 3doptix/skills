@@ -86,6 +86,7 @@ Import my Zemax file into 3DOptix and tell me where the aberrations are worst.
 .mcp.json           The 3DOptix remote MCP server
 server.json         MCP Registry entry
 skills/             Agent Skills — shared by every store
+assets/             Store icons (the spectral sphere from the 3DOptix mark)
 scripts/            validate.js, set-version.js — plain Node, no dependencies
 ```
 
