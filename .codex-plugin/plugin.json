@@ -1,7 +1,7 @@
 {
   "name": "3doptix",
-  "version": "1.0.0",
-  "description": "Optical design and simulation powered by the 3DOptix platform. Bundles the 3DOptix MCP server with skills for setup creation, component placement, ray-trace simulation, analysis and optimisation.",
+  "version": "1.1.0",
+  "description": "Optical design and simulation powered by the 3DOptix platform. Bundles the 3DOptix MCP server with skills for designing new setups, editing and debugging existing ones, ray-trace simulation and analysis, optimisation, and importing Zemax, CODE V and CAD files.",
   "author": {
     "name": "3DOptix",
     "email": "support@3doptix.com",
@@ -23,8 +23,8 @@
   "mcpServers": "./.mcp.json",
   "interface": {
     "displayName": "3DOptix",
-    "shortDescription": "Design, simulate and analyse optical systems",
-    "longDescription": "Build optical setups, place lenses, mirrors and detectors, run GPU ray-trace simulations, analyse spot diagrams and irradiance, optimise layouts, and import existing designs from Zemax or CAD — all through the 3DOptix cloud platform.",
+    "shortDescription": "Optical design and simulation",
+    "longDescription": "Build optical setups, place lenses, mirrors and detectors, run GPU ray-trace simulations, analyse spot diagrams and irradiance, optimise layouts, and import existing designs from Zemax or CAD — all through the 3DOptix cloud platform. You need a 3DOptix account.",
     "developerName": "3DOptix",
     "category": "Productivity",
     "capabilities": [
@@ -32,6 +32,7 @@
       "Write"
     ],
     "websiteURL": "https://www.3doptix.com",
+    "supportURL": "https://www.3doptix.com/contact-us/",
     "privacyPolicyURL": "https://www.3doptix.com/privacy-policy",
     "termsOfServiceURL": "https://www.3doptix.com/term-conditions-of-use/",
     "brandColor": "#2E3333",

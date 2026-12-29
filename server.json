@@ -3,7 +3,7 @@
   "name": "com.3doptix/optical-design",
   "title": "3DOptix",
   "description": "Optical design, simulation and analysis with GPU-powered ray tracing. Import from Zemax and CAD.",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "repository": {
     "url": "https://github.com/3doptix/skills",
     "source": "github"

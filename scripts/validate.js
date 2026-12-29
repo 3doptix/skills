@@ -13,10 +13,15 @@
 
 const fs = require('fs');
 const path = require('path');
+const { sync: syncShared } = require('./sync-shared');
 
 const ROOT = path.join(__dirname, '..');
 const SKILLS_DIR = path.join(ROOT, 'skills');
 const PLUGIN_NAME = '3doptix';
+const PORTABLE_SCHEMAS = {
+  plugin: 'https://agent-plugins.org/schemas/1.0.0/plugin.schema.json',
+  mcp: 'https://agent-plugins.org/schemas/1.0.0/mcp.schema.json',
+};
 
 const errors = [];
 const notes = [];
@@ -107,9 +112,38 @@ function validateSkills() {
     } else {
       note(`skills/${dir}  description ${fm.description.length}/1024 chars`);
     }
+
+    validateReferenceLinks(dir);
   }
 
   return dirs;
+}
+
+/**
+ * A skill tells the agent to "read references/x.md". If that file is missing the agent carries on
+ * without the guidance and nothing reports it, so check every such pointer resolves.
+ */
+function validateReferenceLinks(dir) {
+  const skillDir = path.join(SKILLS_DIR, dir);
+  const refDir = path.join(skillDir, 'references');
+  const files = [path.join(skillDir, 'SKILL.md')];
+  if (fs.existsSync(refDir)) {
+    files.push(...fs.readdirSync(refDir).filter(f => f.endsWith('.md')).map(f => path.join(refDir, f)));
+  }
+
+  for (const file of files) {
+    const text = fs.readFileSync(file, 'utf8');
+    for (const [, ref] of text.matchAll(/references\/([A-Za-z0-9_.-]+\.md)/g)) {
+      if (!fs.existsSync(path.join(refDir, ref))) {
+        fail(`skills/${dir}/${path.relative(skillDir, file).replace(/\\/g, '/')} points at references/${ref}, which does not exist`);
+      }
+    }
+  }
+}
+
+/** Copies of shared/ files must match their source, or skills drift apart on the same rule. */
+function validateSharedCopies() {
+  for (const problem of syncShared({ write: false })) fail(problem);
 }
 
 // ---------------------------------------------------------------- mcp server
@@ -145,7 +179,103 @@ function validateMcp() {
   }
 }
 
+/**
+ * Root mcp.json: the same server for clients that read the portable plugin format (the public
+ * ChatGPT directory requires it). It names public OAuth endpoints, so the credential check
+ * above does not fit; an allowlist of fields does.
+ */
+function validatePortableMcp() {
+  const portable = readJson('mcp.json');
+  const mcp = readJson('.mcp.json');
+  const server = readJson('server.json');
+  if (!portable || !mcp || !server) return;
+
+  if (portable.$schema !== PORTABLE_SCHEMAS.mcp) fail(`mcp.json $schema must be "${PORTABLE_SCHEMAS.mcp}"`);
+
+  const servers = portable.mcpServers || {};
+  if (Object.keys(servers).sort().join() !== Object.keys(mcp).sort().join()) {
+    fail('mcp.json and .mcp.json do not name the same servers');
+  }
+
+  const only = (where, obj, allowed) => {
+    for (const key of Object.keys(obj)) {
+      if (!allowed.includes(key)) fail(`mcp.json: ${where} has the field "${key}", which must not be published here`);
+    }
+  };
+  const registryUrls = (server.remotes || []).map(r => r.url);
+
+  for (const [name, entry] of Object.entries(servers)) {
+    only(`server "${name}"`, entry, ['type', 'url', 'extensions']);
+    if (entry.type !== 'streamable-http') fail(`mcp.json: server "${name}" type must be "streamable-http"`);
+    if (mcp[name] && entry.url !== mcp[name].url) fail(`mcp.json: server "${name}" url differs from .mcp.json`);
+    if (!registryUrls.includes(entry.url)) fail(`mcp.json: server "${name}" url differs from server.json`);
+
+    const auth = ((entry.extensions || {})['com.openai'] || {}).auth;
+    if (!auth) {
+      fail(`mcp.json: server "${name}" has no extensions["com.openai"].auth`);
+      continue;
+    }
+    only(`server "${name}" auth`, auth, ['type', 'authorizationUrl', 'tokenUrl', 'registrationUrl', 'client']);
+    only(`server "${name}" auth.client`, auth.client || {}, ['mode']);
+    if (auth.type !== 'oauth') fail(`mcp.json: server "${name}" auth.type must be "oauth"`);
+    if (!auth.client || auth.client.mode !== 'dcr') fail(`mcp.json: server "${name}" auth.client.mode must be "dcr"`);
+    for (const key of ['authorizationUrl', 'tokenUrl', 'registrationUrl']) {
+      if (!String(auth[key]).startsWith(`${entry.url}/`)) fail(`mcp.json: server "${name}" ${key} must be a page of ${entry.url}`);
+    }
+    note(`mcp.json   ${name} -> ${entry.url}`);
+  }
+}
+
 // ---------------------------------------------------------------- manifests
+
+/**
+ * Root plugin.json: the portable manifest. When its OpenAI block is present, OpenAI ignores
+ * .codex-plugin/plugin.json, while older Codex versions read only that one. So both must say the same.
+ * Limits are those of OpenAI's plugin submission page.
+ */
+function validatePortablePlugin(codex) {
+  const root = readJson('plugin.json');
+  if (!root) return null;
+
+  if (root.$schema !== PORTABLE_SCHEMAS.plugin) fail(`plugin.json $schema must be "${PORTABLE_SCHEMAS.plugin}"`);
+
+  const allowed = ['$schema', 'name', 'version', 'description', 'author', 'homepage', 'repository', 'license', 'keywords', 'extensions'];
+  for (const key of Object.keys(root)) {
+    if (!allowed.includes(key)) fail(`plugin.json has the field "${key}", which the portable format does not allow`);
+  }
+  for (const key of ['name', 'author', 'homepage', 'repository', 'license', 'keywords']) {
+    if (JSON.stringify(root[key]) !== JSON.stringify(codex[key])) {
+      fail(`plugin.json ${key} differs from .codex-plugin/plugin.json — keep them identical`);
+    }
+  }
+  if ((root.keywords || []).length > 25) fail('plugin.json has more than 25 keywords');
+
+  const iface = ((root.extensions || {})['com.openai'] || {}).interface;
+  if (!iface) {
+    fail('plugin.json has no extensions["com.openai"].interface');
+    return root;
+  }
+  if (JSON.stringify(iface) !== JSON.stringify(codex.interface)) {
+    fail('plugin.json interface differs from .codex-plugin/plugin.json — keep them identical');
+  }
+  const limits = { displayName: 30, shortDescription: 30, longDescription: 4000, developerName: 80 };
+  for (const [key, max] of Object.entries(limits)) {
+    if (!iface[key]) fail(`plugin.json interface has no ${key}`);
+    else if (iface[key].length > max) fail(`plugin.json interface ${key} is ${iface[key].length} chars, limit is ${max}`);
+  }
+  for (const key of ['websiteURL', 'supportURL', 'privacyPolicyURL', 'termsOfServiceURL']) {
+    if (!/^https:\/\//.test(iface[key] || '')) fail(`plugin.json interface ${key} must be an https address`);
+  }
+  for (const key of ['category', 'composerIcon', 'logo']) {
+    if (!iface[key]) fail(`plugin.json interface has no ${key}`);
+  }
+  const prompts = [].concat(iface.defaultPrompt || []);
+  if (prompts.length > 3) fail('plugin.json interface has more than 3 starter prompts');
+  for (const prompt of prompts) {
+    if (prompt.length > 128) fail(`plugin.json starter prompt is ${prompt.length} chars, limit is 128: "${prompt}"`);
+  }
+  return root;
+}
 
 function validateManifests(skillDirs) {
   const plugin = readJson('.claude-plugin/plugin.json');
@@ -155,6 +285,8 @@ function validateManifests(skillDirs) {
   const server = readJson('server.json');
 
   if (!plugin || !marketplace || !agents || !codex || !server) return;
+
+  const portable = validatePortablePlugin(codex);
 
   const version = plugin.version;
   if (!version) {
@@ -170,6 +302,23 @@ function validateManifests(skillDirs) {
   const agentsEntry = (agents.plugins || []).find(p => p.name === PLUGIN_NAME);
   if (!agentsEntry) {
     fail(`.agents/plugins/marketplace.json has no "${PLUGIN_NAME}" entry`);
+  } else {
+    // OpenAI's plugin documentation asks for these three on every marketplace entry.
+    const policy = agentsEntry.policy || {};
+    for (const [key, value] of [
+      ['policy.installation', policy.installation],
+      ['policy.authentication', policy.authentication],
+      ['category', agentsEntry.category],
+    ]) {
+      if (!value) fail(`.agents/plugins/marketplace.json "${PLUGIN_NAME}" entry has no ${key}`);
+    }
+    const codexCategory = codex.interface && codex.interface.category;
+    if (agentsEntry.category && codexCategory && agentsEntry.category !== codexCategory) {
+      fail(`.agents/plugins/marketplace.json category "${agentsEntry.category}" differs from "${codexCategory}" in .codex-plugin/plugin.json`);
+    }
+  }
+  if (!(agents.interface && agents.interface.displayName)) {
+    fail('.agents/plugins/marketplace.json has no interface.displayName — it is the marketplace title');
   }
 
   if (plugin.name !== PLUGIN_NAME) {
@@ -185,6 +334,7 @@ function validateManifests(skillDirs) {
     '.claude-plugin/marketplace.json': entry && entry.version,
     '.agents/plugins/marketplace.json': agentsEntry && agentsEntry.version,
     '.codex-plugin/plugin.json': codex.version,
+    'plugin.json': portable && portable.version,
     'server.json': server.version,
   };
   for (const [file, v] of Object.entries(versions)) {
@@ -202,6 +352,7 @@ function validateManifests(skillDirs) {
     '.claude-plugin/marketplace.json': entry && entry.description,
     '.agents/plugins/marketplace.json': agentsEntry && agentsEntry.description,
     '.codex-plugin/plugin.json': codex.description,
+    'plugin.json': portable && portable.description,
   };
   for (const [file, d] of Object.entries(descriptions)) {
     if (d !== plugin.description) {
@@ -249,7 +400,7 @@ function validateNoKeyMaterial() {
     fail(`${name} looks like publishing key material — delete it or move it outside the repo`);
   }
 
-  for (const file of ['.mcp.json', 'server.json']) {
+  for (const file of ['.mcp.json', 'mcp.json', 'plugin.json', 'server.json']) {
     const abs = path.join(ROOT, file);
     if (!fs.existsSync(abs)) continue;
     if (/BEGIN [A-Z ]*PRIVATE KEY/.test(fs.readFileSync(abs, 'utf8'))) {
@@ -273,7 +424,9 @@ function validateRequiredFiles() {
 // ---------------------------------------------------------------- main
 
 const skillDirs = validateSkills();
+validateSharedCopies();
 validateMcp();
+validatePortableMcp();
 validateManifests(skillDirs);
 validateRequiredFiles();
 validateNoKeyMaterial();

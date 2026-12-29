@@ -5,8 +5,8 @@
  * Zero dependencies. Usage:
  *   node scripts/set-version.js 1.1.0
  *
- * Four manifests each carry their own version field. Editing them by hand drifts; this writes
- * all four, and `node scripts/validate.js` fails if they ever disagree.
+ * Six manifests each carry their own version field. Editing them by hand drifts; this writes
+ * all of them, and `node scripts/validate.js` fails if they ever disagree.
  */
 
 const fs = require('fs');
@@ -37,6 +37,7 @@ const setEntryVersion = doc => {
 const TARGETS = [
   { file: '.claude-plugin/plugin.json', set: doc => { doc.version = version; } },
   { file: '.codex-plugin/plugin.json', set: doc => { doc.version = version; } },
+  { file: 'plugin.json', set: doc => { doc.version = version; } },
   { file: 'server.json', set: doc => { doc.version = version; } },
   { file: '.claude-plugin/marketplace.json', set: setEntryVersion },
   { file: '.agents/plugins/marketplace.json', set: setEntryVersion },

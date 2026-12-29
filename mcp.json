@@ -1,0 +1,22 @@
+{
+  "$schema": "https://agent-plugins.org/schemas/1.0.0/mcp.schema.json",
+  "mcpServers": {
+    "3doptix": {
+      "type": "streamable-http",
+      "url": "https://mcp.3doptix.com",
+      "extensions": {
+        "com.openai": {
+          "auth": {
+            "type": "oauth",
+            "authorizationUrl": "https://mcp.3doptix.com/authorize",
+            "tokenUrl": "https://mcp.3doptix.com/token",
+            "registrationUrl": "https://mcp.3doptix.com/register",
+            "client": {
+              "mode": "dcr"
+            }
+          }
+        }
+      }
+    }
+  }
+}

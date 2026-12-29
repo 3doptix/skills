@@ -1,0 +1,4 @@
+schema_version: "1.1"
+name: optimize-spot
+description: Routes to 3doptix-optimize, not 3doptix-edit-and-troubleshoot
+tags: [routing, 3doptix-optimize]

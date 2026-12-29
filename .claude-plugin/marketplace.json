@@ -11,7 +11,7 @@
     {
       "name": "3doptix",
       "displayName": "3DOptix",
-      "description": "Optical design and simulation powered by the 3DOptix platform. Bundles the 3DOptix MCP server with skills for setup creation, component placement, ray-trace simulation, analysis and optimisation.",
+      "description": "Optical design and simulation powered by the 3DOptix platform. Bundles the 3DOptix MCP server with skills for designing new setups, editing and debugging existing ones, ray-trace simulation and analysis, optimisation, and importing Zemax, CODE V and CAD files.",
       "author": {
         "name": "3DOptix"
       },
@@ -27,7 +27,7 @@
       ],
       "source": "./",
       "homepage": "https://www.3doptix.com",
-      "version": "1.0.0"
+      "version": "1.1.0"
     }
   ]
 }

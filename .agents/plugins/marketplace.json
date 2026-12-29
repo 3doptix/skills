@@ -1,6 +1,9 @@
 {
   "name": "3doptix",
   "description": "3DOptix optical design and simulation extensions",
+  "interface": {
+    "displayName": "3DOptix"
+  },
   "owner": {
     "name": "3DOptix",
     "email": "support@3doptix.com",
@@ -9,12 +12,17 @@
   "plugins": [
     {
       "name": "3doptix",
-      "description": "Optical design and simulation powered by the 3DOptix platform. Bundles the 3DOptix MCP server with skills for setup creation, component placement, ray-trace simulation, analysis and optimisation.",
-      "version": "1.0.0",
+      "description": "Optical design and simulation powered by the 3DOptix platform. Bundles the 3DOptix MCP server with skills for designing new setups, editing and debugging existing ones, ray-trace simulation and analysis, optimisation, and importing Zemax, CODE V and CAD files.",
+      "version": "1.1.0",
       "source": {
         "source": "local",
         "path": "./"
-      }
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
     }
   ]
 }
