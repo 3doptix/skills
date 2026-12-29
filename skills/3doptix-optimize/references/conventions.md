@@ -1,5 +1,3 @@
-<!-- Generated from shared/conventions.md by scripts/sync-shared.js — edit the source, not this copy. -->
-
 # 3DOptix MCP — Shared Conventions
 
 Rules that apply to every 3DOptix task, whichever skill is driving it. Read this before the first

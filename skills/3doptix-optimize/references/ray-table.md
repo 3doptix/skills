@@ -1,5 +1,3 @@
-<!-- Generated from shared/ray-table.md by scripts/sync-shared.js — edit the source, not this copy. -->
-
 # 3DOptix MCP — In-Memory Ray Table
 
 ## Background & Motivation

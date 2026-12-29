@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: import-codev
-description: Routes to 3doptix-import, not 3doptix-design
-tags: [routing, 3doptix-import]

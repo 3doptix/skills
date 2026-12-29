@@ -1,5 +1,3 @@
-<!-- Generated from shared/placement-checks.md by scripts/sync-shared.js — edit the source, not this copy. -->
-
 # 3DOptix MCP — Placement & Collision Checks
 
 Run these whenever a part is added, moved, rotated or replaced, in a new setup or an existing one.

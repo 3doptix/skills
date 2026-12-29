@@ -1,5 +1,3 @@
-<!-- Generated from shared/analysis-catalog.md by scripts/sync-shared.js — edit the source, not this copy. -->
-
 # 3DOptix MCP — Analysis Catalog
 
 Read this reference after each `3doptix_simulation_run` and before presenting analysis choices or calling `3doptix_analysis_run`. It lists what is available, when each analysis applies, the exact `meta` values, and how to present results.

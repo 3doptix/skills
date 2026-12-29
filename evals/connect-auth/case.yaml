@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: connect-auth
-description: Routes to 3doptix-connect, not 3doptix-design
-tags: [routing, 3doptix-connect]

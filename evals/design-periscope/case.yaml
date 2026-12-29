@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: design-periscope
-description: Routes to 3doptix-design, not 3doptix-edit-and-troubleshoot
-tags: [routing, 3doptix-design]

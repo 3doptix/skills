@@ -1,5 +1,3 @@
-<!-- Generated from shared/sources.md by scripts/sync-shared.js — edit the source, not this copy. -->
-
 # 3DOptix MCP — Light Sources & Optical Calculations
 
 Read before choosing or configuring a light source, collimating a diverging source, modelling a

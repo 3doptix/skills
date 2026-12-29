@@ -1,4 +1,0 @@
-schema_version: "1.1"
-name: analysis-spot
-description: Routes to 3doptix-analysis, not 3doptix-design
-tags: [routing, 3doptix-analysis]

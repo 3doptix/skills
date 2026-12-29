@@ -1,5 +1,3 @@
-<!-- Generated from shared/imaging-systems.md by scripts/sync-shared.js — edit the source, not this copy. -->
-
 # 3DOptix MCP — Imaging Systems
 
 An imaging system is a named group in a setup: lenses, a stop, an object, an image distance, fields and

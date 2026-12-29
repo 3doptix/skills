@@ -1,5 +1,3 @@
-<!-- Generated from shared/custom-catalog-components.md by scripts/sync-shared.js — edit the source, not this copy. -->
-
 # 3DOptix MCP — Custom Catalog Components
 
 Read this reference before creating any custom catalog lens, mirror, aperture, grating, or multiplet with `3doptix_lens_create`, `3doptix_mirror_create`, `3doptix_aperture_create`, `3doptix_grating_create`, or `3doptix_multiplet_create`.
