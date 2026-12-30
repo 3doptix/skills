@@ -9,9 +9,9 @@ Simulations and analyses consume the user's quota. **Never call `3doptix_simulat
 `3doptix_analysis_run` without explicit confirmation** (conventions §1), and never run an analysis the user did not
 choose or approve in a plan.
 
-Paths count from this skill's folder, also in its reference files. `../../shared/` is the plugin's shared folder; the files
-there name each other by file name only. If a shared file doesn't exist, stop before you build, change or run anything. Tell
-the user that the plugin is incomplete, and to install the whole plugin or to copy its `shared` folder next to `skills`.
+Paths count from this skill's folder, also in reference files and shared files. `../../shared/` is the plugin's shared folder. If
+a shared file doesn't exist, stop before you build, change or run anything. Tell the user that the plugin is incomplete, and
+to install the whole plugin or to copy its `shared` folder next to `skills`.
 
 **Read first:** `../../shared/conventions.md`. Before offering or running any analysis, read
 `../../shared/analysis-catalog.md`. For ray data, beam sizes, RMS radius or CSV export, read

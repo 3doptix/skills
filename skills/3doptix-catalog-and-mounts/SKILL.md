@@ -8,9 +8,9 @@ description: "Core guide for the 3DOptix MCP optical design platform. Use for ge
 3DOptix is a cloud optical design and GPU ray-tracing platform. Its MCP server builds setups, places
 optics, sources and detectors, runs simulations and renders analyses.
 
-Paths count from this skill's folder, also in its reference files. `../../shared/` is the plugin's shared folder; the files
-there name each other by file name only. If a shared file doesn't exist, stop before you build, change or run anything. Tell
-the user that the plugin is incomplete, and to install the whole plugin or to copy its `shared` folder next to `skills`.
+Paths count from this skill's folder, also in reference files and shared files. `../../shared/` is the plugin's shared folder. If
+a shared file doesn't exist, stop before you build, change or run anything. Tell the user that the plugin is incomplete, and
+to install the whole plugin or to copy its `shared` folder next to `skills`.
 
 **Before any MCP call that creates, moves, configures or simulates anything, read
 `../../shared/conventions.md`.** It holds the safety rules, the pose and fold conventions, and the

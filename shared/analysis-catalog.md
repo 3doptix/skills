@@ -2,7 +2,7 @@
 
 Read this reference after each `3doptix_simulation_run` and before presenting analysis choices or calling `3doptix_analysis_run`. It lists what is available, when each analysis applies, the exact `meta` values, and how to present results.
 
-**PSF, MTF, wavefront, distortion and the other lens analyses are different.** They come from the imaging-system tools (`imaging-systems.md`) and need no ray trace, light source or detector. The rules below about simulations, detectors, collection and approval don't apply to them: when the user asks for the MTF, that is the go-ahead.
+**PSF, MTF, wavefront, distortion and the other lens analyses are different.** They come from the imaging-system tools (`../../shared/imaging-systems.md`) and need no ray trace, light source or detector. The rules below about simulations, detectors, collection and approval don't apply to them: when the user asks for the MTF, that is the go-ahead.
 
 ## Analysis Offer — Trigger & Rules
 
@@ -86,10 +86,10 @@ For FAST analysis runs, keep `meta/resolution/x <= 100` and `meta/resolution/y <
 | Number | Take it from |
 |---|---|
 | Total power, total hits, value range | The analysis: the table under the rendered picture |
-| RMS radius, centroid, encircled energy, divergence | The ray table with `visCount: 1000` (`ray-table.md`), given as an estimate |
-| Spot, wavefront and MTF of an imaging lens | The imaging-system tools (`imaging-systems.md`) |
+| RMS radius, centroid, encircled energy, divergence | The ray table with `visCount: 1000` (`../../shared/ray-table.md`), given as an estimate |
+| Spot, wavefront and MTF of an imaging lens | The imaging-system tools (`../../shared/imaging-systems.md`) |
 
-- **Read before you report.** `3doptix_analysis_render` answers with a link only. Add `include_image: true` when your client can show you pictures, or use `mode: "zip"` and read `metadata.json` when you can open files. If neither works, give the user the link and say that you can't read the values. Never state a number you have not read.
+- **Read before you report.** `3doptix_analysis_render` answers with a link only. Add `include_image: true` when your client can show you pictures, or use `mode: "zip"` and read the metadata file in it when you can open files. If neither works, give the user the link and say that you can't read the values. Never state a number you have not read.
 - **Which file to use.** One run returns several files, `analysis_0`, `analysis_1`, … in a fixed order: first all sources together, then each source, then each coherence group. An ADVANCED spot has four files in the first block: the X, Y and Z field components, then the total. So `analysis_3` is **the total of all sources**; `analysis_0` holds one component only. Then come five files for each source and for each coherence group, with the total in fourth place: `analysis_7` is the first source alone, `analysis_12` the second. (Above 1,000,000 pixels an incoherent spot has only four files per source.) If the answer labels its files (`target`, `polarization`), go by the labels. A FAST run has one file per block: `analysis_0` is all sources. The coherent phase has no all-sources block, so its files start with the first source.
 - **FAST or ADVANCED:** use FAST for spot shape and position. Use ADVANCED for every power figure, and whenever beam splitters, polarizers, coatings or tilted plates are in the path.
 - **Power:** source power is relative, so report power as a fraction. Run the same analysis on a detector before the optics and divide the two totals ("Total power" in the rendered overlay).

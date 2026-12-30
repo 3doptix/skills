@@ -8,9 +8,9 @@ description: "Work on a 3DOptix setup that already exists: open, inspect or expl
 There is no build checklist and no layout-approval gate here: the layout already exists. The job
 is to understand it accurately, change exactly what the user asked, and leave it working.
 
-Paths count from this skill's folder, also in its reference files. `../../shared/` is the plugin's shared folder; the files
-there name each other by file name only. If a shared file doesn't exist, stop before you build, change or run anything. Tell
-the user that the plugin is incomplete, and to install the whole plugin or to copy its `shared` folder next to `skills`.
+Paths count from this skill's folder, also in reference files and shared files. `../../shared/` is the plugin's shared folder. If
+a shared file doesn't exist, stop before you build, change or run anything. Tell the user that the plugin is incomplete, and
+to install the whole plugin or to copy its `shared` folder next to `skills`.
 
 **Read first:** `../../shared/conventions.md` (safety rules, pose = front vertex, facing rule and fold table,
 ID traps) and `../../shared/placement-checks.md` (orientation, collision and duplicate checks).

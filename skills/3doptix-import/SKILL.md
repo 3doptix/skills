@@ -5,9 +5,9 @@ description: "Bring existing designs and files into 3DOptix: convert Zemax .zmx 
 
 # 3DOptix — Import Files & Start from Templates
 
-Paths count from this skill's folder, also in its reference files. `../../shared/` is the plugin's shared folder; the files
-there name each other by file name only. If a shared file doesn't exist, stop before you build, change or run anything. Tell
-the user that the plugin is incomplete, and to install the whole plugin or to copy its `shared` folder next to `skills`.
+Paths count from this skill's folder, also in reference files and shared files. `../../shared/` is the plugin's shared folder. If
+a shared file doesn't exist, stop before you build, change or run anything. Tell the user that the plugin is incomplete, and
+to install the whole plugin or to copy its `shared` folder next to `skills`.
 
 MCP agents cannot receive files directly. Every file goes through a one-time browser upload page,
 then a conversion tool. **Read `../../shared/conventions.md`** before changing anything in the

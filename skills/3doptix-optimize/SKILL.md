@@ -8,9 +8,9 @@ description: "Optimise a 3DOptix design. Imaging lenses: run the built-in optimi
 Two ways to improve a design: the built-in optimizer for imaging lenses, and a phase-by-phase manual protocol
 for every other layout.
 
-Paths count from this skill's folder, also in its reference files. `../../shared/` is the plugin's shared folder; the files
-there name each other by file name only. If a shared file doesn't exist, stop before you build, change or run anything. Tell
-the user that the plugin is incomplete, and to install the whole plugin or to copy its `shared` folder next to `skills`.
+Paths count from this skill's folder, also in reference files and shared files. `../../shared/` is the plugin's shared folder. If
+a shared file doesn't exist, stop before you build, change or run anything. Tell the user that the plugin is incomplete, and
+to install the whole plugin or to copy its `shared` folder next to `skills`.
 
 **Built-in optimizer** (straight imaging lens, see the next section): read `../../shared/conventions.md` and
 `../../shared/imaging-systems.md`; the other files are not needed.

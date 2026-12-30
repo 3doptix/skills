@@ -17,7 +17,7 @@ MCP call that creates, moves, configures or simulates anything.
   Say so and get a yes first, unless the part was made in this session for this setup.
 - Never silently skip a failed step or constraint violation.
 - Never silently resolve a spec contradiction — surface it and ask the user.
-- Check for physical collisions analytically before every positional move (`placement-checks.md` §6).
+- Check for physical collisions analytically before every positional move (`../../shared/placement-checks.md` §6).
 - **Iteration limit:** after **2 failed attempts** at the same problem, stop. Present what was tried,
   what failed and a root-cause hypothesis, and ask the user for direction.
 
@@ -125,7 +125,7 @@ check the path with a trace.
 For any other fold, point the mirror's local +Z along `d_in − d_out` (unit vectors of the two beam directions).
 
 The angle 180° away reflects in the same direction but presents the **back** of the mirror: the beam then
-passes through the glass and leaves displaced. Run the front-face check (`placement-checks.md` §3)
+passes through the glass and leaves displaced. Run the front-face check (`../../shared/placement-checks.md` §3)
 on every mirror, including the first, and on every part in a rotated arm.
 
 ---
