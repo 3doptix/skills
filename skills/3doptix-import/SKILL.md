@@ -50,7 +50,7 @@ Other Zemax formats: binary `.ZOS` files, `.ZAR` archives and `.ZMF` lens catalo
 
 | Problem | Action |
 |---|---|
-| `failed` | Report the `message` in `validation` if present; ask whether to retry |
+| `failed` | Report `validation.message` if present; ask whether to retry |
 | `expired` | Request a fresh link |
 | Still `pending` after ~2 min | Report the timeout; ask the user to check the upload and whether to retry |
 
@@ -68,7 +68,7 @@ Other Zemax formats: binary `.ZOS` files, `.ZAR` archives and `.ZMF` lens catalo
 - The converter creates the optics and the file's **imaging system** (stop, fields, wavelengths, object and image
   distance). It removes the file's own light source and detector, so lens analyses and the optimizer work at
   once (`../../shared/imaging-systems.md`), while `3doptix_simulation_run` needs a source first.
-- `created: false` in `imaging_system` comes with `reasons`. Report them and, if it makes sense, define the system
+- `imaging_system.created: false` comes with `reasons`. Report them and, if it makes sense, define the system
   with `3doptix_imaging_system_create`.
 - The import covers geometry, glasses and the imaging system. **Set the coatings afterwards** when transmission or
   ghosts matter: ask the user which ones the design uses.
@@ -86,7 +86,7 @@ Other Zemax formats: binary `.ZOS` files, `.ZAR` archives and `.ZMF` lens catalo
 2. Snapshot the setup (`3doptix_parts_list`, `parts_get_detailed`) for parts and positions.
 3. Run `3doptix_imaging_system_prescription`. It has the radii, thicknesses, glasses and diameters: compare them, and
    EFL, F/# and track, with the original design. A clear difference points at a surface or glass that was approximated.
-   Report `transmission` in `metrics` too: it is the share of light that gets through at each field point, so a low value at the
+   Report `metrics.transmission` too: it is the share of light that gets through at each field point, so a low value at the
    edge means dark corners.
 4. Offer the lens analyses. For "where are the aberrations worst", run `spot`, `wavefront`, `field_curvature`,
    `distortion` and `seidel` and name the worst field. Switch to the `3doptix-analysis` skill for more.
@@ -94,7 +94,7 @@ Other Zemax formats: binary `.ZOS` files, `.ZAR` archives and `.ZMF` lens catalo
    lenses** (`global_pose` of the first lens).
 
 If conversion fails outright, report the error, ask whether the file is sequential, and point the
-user to the contact page of the 3DOptix website if it still fails.
+user to https://www.3doptix.com/contact-us if it still fails.
 
 ---
 

@@ -87,7 +87,7 @@ silently.
 3. **Required spot diameter** on the sensor: smallest object detail × |m|. It must be at least 2 pixels.
 4. **Diffraction:** the Airy diameter `2.44·λ·N·(1 + |m|)` must not exceed the required spot. Take the longest
    wavelength in use. This sets the largest F-number N. Start at about 90 % of it with
-   a `radius` in `stop` of `f / (2·N)`: with a stock lens the outer field points need a small opening more often than not. Open it
+   `stop.radius = f / (2·N)`: with a stock lens the outer field points need a small opening more often than not. Open it
    only when the user needs more light, and check all field points again.
 5. **Colour, for a singlet in white light:** blur ≈ `s'² / (f·V) / (2·N·(1 + |m|))`, with V ≈ 64 for N-BK7. If it
    exceeds the required spot, use an achromat.
@@ -98,7 +98,7 @@ If a step fails, tell the user with the numbers before building, and offer optio
 imaging system and read spot and MTF from it (`../../shared/imaging-systems.md`); the wavefront is for information. The
 design passes when all three hold at every field point:
 
-- twice the RMS spot radius is within the required spot. Use the value for all wavelengths, `metrics/rms_spot` of
+- twice the RMS spot radius is within the required spot. Use the value for all wavelengths, `metrics.rms_spot` of
   `3doptix_imaging_system_prescription` (a radius in mm);
 - the Airy diameter is within the required spot. With the tool's `fno_working` it is `2.44·λ·fno_working`, because
   that number already contains `(1 + |m|)`;
@@ -107,7 +107,7 @@ design passes when all three hold at every field point:
 
 Say so when a margin is below 10 %.
 
-**Check that the object area fits:** the absolute value of `metrics/magnification` (it is negative for an inverted image)
+**Check that the object area fits:** the absolute value of `metrics.magnification` (it is negative for an inverted image)
 × object width and height must be within the sensor. A stock lens is rarely exactly f, so it can be off by a percent or
 two. If the area doesn't fit, propose an object distance that is larger by about the same percentage, then refocus.
 Recalculate the required spot with the real magnification.

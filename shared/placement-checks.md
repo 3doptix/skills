@@ -44,11 +44,11 @@ detectors use §4: they may have no back CS.
 
 1. `3doptix_parts_get_detailed` → read the `global_pose` positions of the front and back CS.
 2. Compare them along the **incoming** beam axis:
-   - +Z beam → require `back z > front z`
-   - −Z beam → require `back z < front z`
-   - +X beam → require `back x > front x`
-   - −X beam → require `back x < front x`
-   - +Y beam → require `back y > front y`; −Y beam → require `back y < front y`
+   - +Z beam → require `back.z > front.z`
+   - −Z beam → require `back.z < front.z`
+   - +X beam → require `back.x > front.x`
+   - −X beam → require `back.x < front.x`
+   - +Y beam → require `back.y > front.y`; −Y beam → require `back.y < front.y`
    - oblique beam with direction d → require `(back − front) · d > 0`
 3. If it fails, the part is reversed. Turn it by 180° about the axis it is rotated on (add 180° to beta, or to
    alpha for a part tilted up or down). The part turns about its front vertex, so its body moves to the other

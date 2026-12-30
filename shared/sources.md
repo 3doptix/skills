@@ -49,12 +49,12 @@ Every simulation needs at least one source with `isActive: true` (the default) a
 **Power** is relative (0–1 000 000, default 1), not watts. **Wavelengths** are an array in nm (default `[550]`).
 
 **`visCount`** (1–1000) is the number of rays traced by `3doptix_simulation_run`. Set it on create or change it
-later with `3doptix_light_source_configure`. The ray count of an analysis is separate (`meta/numRays`).
+later with `3doptix_light_source_configure`. The ray count of an analysis is separate (`meta.numRays`).
 
 **Aiming** (`aimingEnabled`, `aimingSurfaceId`, `aimingRadius`) sends rays toward one face — useful when
 most of an omnidirectional emitter's rays would miss the optics. Works with
 `OMNIDIRECTIONAL_POINT_SOURCE` (`RANDOM` only), `SCREEN_SOURCE` and `CUSTOM_BEAM_SOURCE`.
-`aimingSurfaceId` is the target face's `id` in the `surfaces` list of `parts_get_detailed`.
+`aimingSurfaceId` is the `surfaces[].id` of the target face from `parts_get_detailed`.
 
 - Aim an omnidirectional source with `omniTruncationAngle: 180`.
 - Use an aimed screen or custom-beam source for framing, focus and orientation. For brightness, uniformity or
@@ -113,10 +113,12 @@ in the `3doptix-import` skill.
 
 Run analytically before placing parts; flag only conflicts with the spec.
 
-- **Beam radius:** `w(z) = w0·√(1 + (λz / πw0²)²)`
-- **Rayleigh range:** `z_R = πw0² / λ`
-- **Collimator EFL:** `f = beam_radius_target / tan(θ_div)`
-- **At each lens:** check `w(z_lens)` against CA ≥ 1.5× beam diameter
+```
+Beam radius:     w(z) = w0·√(1 + (λz / πw0²)²)
+Rayleigh range:  z_R = πw0² / λ
+Collimator EFL:  f = beam_radius_target / tan(θ_div)
+At each lens:    check w(z_lens) against CA ≥ 1.5× beam diameter
+```
 
 ---
 
