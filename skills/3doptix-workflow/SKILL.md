@@ -28,7 +28,7 @@ identifier traps that every task depends on.
 | Open, explain, edit, fix or debug a setup that already exists | `3doptix-edit-and-troubleshoot` |
 | Run a simulation, spot diagram, PSF, MTF, wavefront, distortion, irradiance, ray table, efficiency | `3doptix-analysis` |
 | Optimise a lens, or tune a layout over several iterations | `3doptix-optimize` |
-| Bring in a Zemax/CODE V file, `.opt` file, STEP part, image for a screen source, or start from a template | `3doptix-import` |
+| Bring in a Zemax or CODE V file, `.opt` file, STEP part, image for a screen source, or start from a template | `3doptix-import` |
 | Connect, sign in, fix an auth error | `3doptix-setup` |
 
 If one of those skills is available, load it and follow it. If it is not (some clients install
@@ -56,7 +56,7 @@ then switch. Never skip a stage's approval gates because a later stage was also 
 - Start from a ready-made starter template (`3doptix_setup_list_starter_templates`) — always offer
   this; it is the quickest way to try the platform.
 - Inspect and modify existing setups, and diagnose beams that miss the detector.
-- Run ray traces and analyses: spot/irradiance, coherent phase, spectral collection, polarised spot.
+- Run ray traces and analyses: spot and irradiance, coherent phase, spectral collection, polarised spot.
 - Analyse an imaging lens (PSF, MTF, wavefront, distortion, field curvature) and optimise its radii, gaps and
   glasses with the built-in optimizer.
 - Tune positions and tilts of any other layout step by step against a metric.
@@ -190,7 +190,7 @@ Every part is placed with `pose: [x, y, z, alpha, beta, gamma]`:
 
 > ⚠️ **The pose position is the part's front surface vertex, not its centre.** For a lens placed at
 > `z = 10` with centre thickness 3 mm, the front CS is at `z = 10` and the back CS at `z = 13`.
-> Assuming pose = centre puts every air gap off by t/2 — in an afocal system that shows up only as
+> Assuming pose = centre puts every air gap off by t / 2 — in an afocal system that shows up only as
 > residual divergence, never as an error. Flat mirrors put their reflective face at the pose point.
 > An imported STEP part is the exception: its pose is the origin of the STEP file, often the body centre.
 
@@ -209,7 +209,7 @@ unless it appears in the returned data for that part.
 - In an existing or imported setup, keep the axis height it already uses. Read it from the optics'
   `global_pose` in `3doptix_parts_get_detailed`; don't assume 100 mm.
 - A part held by a mount, a cage or an imaging system is posed relative to its holder, not to the world. Any part can
-  also be referenced to another one (`cs_data/ref`): moving or turning that part moves everything referenced to it.
+  also be referenced to another one (`ref` in `cs_data`): moving or turning that part moves everything referenced to it.
   Never give it y = 100. Move the holder, and use `global_pose` for world positions.
 - Keep the layout centred near x = 0, z = 0; state any placement off the axis height explicitly.
 
@@ -280,22 +280,22 @@ on every mirror, including the first, and on every part in a rotated arm.
 
 | Field | Use | Never use |
 |---|---|---|
-| `componentNumberId` in `setup_add_optics` / `setup_add_optomechanics` | `number_id` from search/create/get | `id` (internal search-document ID) |
+| `componentNumberId` in `setup_add_optics` / `setup_add_optomechanics` | `number_id` from search, create or get | `id` (internal search-document ID) |
 | `materialId` in creation tools | `number_id` from `3doptix_material_search_by_name`, e.g. `"n-bk7_schott"` | Display name `"N-BK7"` |
 | `surfaceIdentifier` in `surface_get`, `analysis_*`, `surface_scattering_update` | The surface's `id` from `parts_get_detailed`, fetched just before the call | A label, or a guessed ID |
 | `aimingSurfaceId` for aimed sources | The target face's `id` in the `surfaces` list of `parts_get_detailed` | The face display name |
-| `meta/numRays` keys in `analysis_run` / `analysis_update` | Part `id` of **every** `type === 8` source in `parts_list`, switched-off ones too (0 rays is allowed) | Labels or wavelengths |
+| Keys of `numRays` in `meta`, for `analysis_run` and `analysis_update` | Part `id` of **every** `type === 8` source in `parts_list`, switched-off ones too (0 rays is allowed) | Labels or wavelengths |
 
 > ⚠️ **`3doptix_optics_update` on a public catalog optic** auto-clones it as a private entry with a new
 > `number_id` (`cloned: true` in the response). A setup that already holds the part still references the
 > old public ID — add the new `number_id` at the same pose, then delete the old part (with confirmation). Pass the **whole** object from
 > `3doptix_optics_get` with your edits in it, not only the changed fields.
 
-A slash in a field name goes one level down: `meta/type` is the field `type` inside `meta`. Send nested objects, never a key with a slash in it.
+"`type` in `meta`" means the field `type` inside the object `meta`. Send nested objects.
 
 `parts_list` types: 1 paraxial lens, 2 optic, 3 optomechanics or CAD part, 5 imaging system, 8 light source,
 9 detector. A type 3 part with a tag like LS10 is a housing with a light source in it: it emits light in a
-simulation, but `meta/numRays` refuses its ID. The label and the short tag the app shows (OP1, LS1, D1) both work as
+simulation, but `numRays` in `meta` refuses its ID. The label and the short tag the app shows (OP1, LS1, D1) both work as
 identifiers.
 
 ---
@@ -303,7 +303,7 @@ identifiers.
 ## C6. Detectors
 
 - Point the detector's local +Z along the beam (§C4.3); an unrotated detector faces a +Z beam.
-- Size: at least 2× the expected spot/footprint, and within **0.0001–200 mm** per side (the API rejects larger).
+- Size: at least 2× the expected spot or footprint, and within **0.0001–200 mm** per side (the API rejects larger).
 - **Detectors never block light.** Rays pass through them at any `opacity`, which is a display setting only. So
   a monitor detector can stand anywhere in the path. When a downstream detector is empty, look for the cause in
   its orientation or in the optics, not in an upstream detector.
@@ -345,7 +345,7 @@ Some clients show the tools with a prefix, such as the server name. Match a tool
 - Never substitute a component or skip a step without telling the user.
 - If no MCP tool can do the job, say so, suggest an alternative (manual calculation, script, or a
   step in the 3DOptix web app) and ask how to proceed.
-- **Read `results/error/code` after every run.** 0 is success; anything else is a failed run.
+- **Read the error code after every run:** in `results`, the field `code` of `error`. 0 is success; anything else is a failed run.
 - **Long jobs.** `3doptix_simulation_run`, `3doptix_setup_convert_seq_zmx`, `3doptix_cad_upload_and_process` and the
   imaging-system tools answer `state: "running"` with a `job_id` after about 45 s. Call the same tool again with
   `jobId` until it completes. Never start the job a second time.
@@ -409,7 +409,7 @@ Some clients show the tools with a prefix, such as the server name. Match a tool
 
 | Parameter | Take it from |
 |---|---|
-| `raysUrl` | `results/data/ray_table` |
+| `raysUrl` | `ray_table`, in `results` under `data` |
 | `mapsUrl` | `maps_url` |
 
 - Copy both exactly. A shortened or edited link does not work.

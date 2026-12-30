@@ -36,7 +36,7 @@ Also capture the `detectorPerformance` block: `raysReachingDetector`, `primaryRa
 
 - **Always pass `setupIdentifier`** to `3doptix_simulation_analyze`. Without it no detector metrics are returned.
 - The block describes **one** detector. In a setup with several, name the one you want with
-  `options/detectorSurfaceIds: ["<front surface id>"]`.
+  `detectorSurfaceIds: ["<front surface id>"]` in `options`.
 - Hits are listed for both faces of a detector, so they don't prove that it faces the beam. Check the facing
   (conventions §C4.3).
 - **Ray count is not power.** `collectionEfficiency` and `hitCount` count rays, whatever they carry. For relative
@@ -85,10 +85,10 @@ Use `SESSION_RAY_TABLE` directly to answer these requests without additional too
 
 | User Request | Derived From |
 |---|---|
-| "What is the beam size on the detector?" | `detector/beamFootprint`, as an estimate (in-plane axes for a rotated detector) |
+| "What is the beam size on the detector?" | `beamFootprint` in `detector`, as an estimate (in-plane axes for a rotated detector) |
 | "Show me beam size at each surface" | `beamFootprint` of each entry in `surfaces` |
-| "How many rays reached the detector?" | `detector/raysReachingDetector` |
-| "What is the collection efficiency?" | `detector/collectionEfficiency`, a share of rays, not of power |
+| "How many rays reached the detector?" | `raysReachingDetector` in `detector` |
+| "What is the collection efficiency?" | `collectionEfficiency` in `detector`, a share of rays, not of power |
 | "Show the ray table as a file" | Serialize the `surfaces` list of `SESSION_RAY_TABLE` to CSV (see Exporting to CSV below) |
 | "What is the RMS beam radius?" | Estimate from `hitPositions` of the detector (see RMS Calculation below) |
 | "Show amplitude distribution" | Use `amplitudes` array of detector surface |
@@ -109,7 +109,7 @@ When the user asks for a ray table file, serialize `SESSION_RAY_TABLE` to CSV wi
 
 One row per hit. `surface_hit_index` counts the hits of one surface, starting at 1. The report does not identify rays, so the same number on two surfaces is not the same ray: don't add a ray ID, and say this when you hand over the file. Write it as `ray_table_<setupName>.csv` wherever the client keeps user-facing files (the working directory in a coding agent, the outputs area in a chat client) and tell the user where it is. If you can't write files, give the CSV as text in a code block; for a long table show the first 50 rows and say how many there are. State in the reply how many rays the sample holds.
 
-The JSON report's `opticalProperties/refractiveIndices` lists the distinct refractive indices the engine actually used. After the first simulation of a part with an unfamiliar material, check every value is plausible (> 1 for glasses and polymers) — compare them with the glass datasheet.
+The JSON report's `refractiveIndices` in `opticalProperties` lists the distinct refractive indices the engine actually used. After the first simulation of a part with an unfamiliar material, check every value is plausible (> 1 for glasses and polymers) — compare them with the glass datasheet.
 
 ---
 
@@ -125,7 +125,7 @@ Weight each ray with `amplitude²` when the amplitudes differ. With 1000 rays th
 good to about 2 % of the radius for an ordinary spot, and to 5–10 % for a sharp core with a wide, faint halo. Don't
 read smaller changes as an improvement.
 
-**This is the geometric size; diffraction is not in it.** Calculate the Airy radius as well, `1.22·λ·f/D` for a uniformly
+**This is the geometric size; diffraction is not in it.** Calculate the Airy radius as well, `1.22·λ·f / D` for a uniformly
 lit beam of diameter D at the lens. They are different measures, so report both and don't replace
 one with the other. When the geometric radius is the smaller one, say that diffraction probably dominates and that the
 real spot is larger than the ray estimate. For an imaging lens, the `psf` analysis of the imaging-system tools shows the

@@ -18,7 +18,7 @@ fibre, LED, display or extended emitter, or doing EFL / refractive-index / beam-
 | Diverging point emitter (cone) | `POINT_SOURCE` | Divergence via `pointSourceDivergenceType`. |
 | Isotropic or hemispherical emitter, bulb | `OMNIDIRECTIONAL_POINT_SOURCE` | `omniTruncationAngle` (180 = full sphere, 90 = hemisphere). Supports aiming. |
 | Display, DMD, LCD, image-forming emitter | `SCREEN_SOURCE` | RGB pixel grid driven by an uploaded image. See §3. |
-| Beam with a custom phase/amplitude profile | `CUSTOM_BEAM_SOURCE` | One wavelength + uploaded phase (and optional transmittance) image. See §3. |
+| Beam with a custom phase or amplitude profile | `CUSTOM_BEAM_SOURCE` | One wavelength + uploaded phase (and optional transmittance) image. See §3. |
 | LED | `SCREEN_SOURCE` | Set up as a Lambertian emitter, see below. |
 | Measured ray set | — | The user creates the ray-file source in the 3DOptix web app; then continue on that setup. |
 
@@ -49,7 +49,7 @@ Every simulation needs at least one source with `isActive: true` (the default) a
 **Power** is relative (0–1 000 000, default 1), not watts. **Wavelengths** are an array in nm (default `[550]`).
 
 **`visCount`** (1–1000) is the number of rays traced by `3doptix_simulation_run`. Set it on create or change it
-later with `3doptix_light_source_configure`. The ray count of an analysis is separate (`meta/numRays`).
+later with `3doptix_light_source_configure`. The ray count of an analysis is separate (`numRays` in `meta`).
 
 **Aiming** (`aimingEnabled`, `aimingSurfaceId`, `aimingRadius`) sends rays toward one face — useful when
 most of an omnidirectional emitter's rays would miss the optics. Works with
@@ -73,7 +73,7 @@ Both are pixel grids. Each pixel emits with the chosen angular model.
 | `screenEmissionModel` | `OMNIDIRECTIONAL`, `LAMBERTIAN`, `GAUSSIAN`, `SUPER_GAUSSIAN`, `ABG`, `COS_NTH` | `GAUSSIAN` |
 | `screenSigmaX`, `screenSigmaY`, `screenAzimuthTheta` | Gaussian / super-Gaussian width and azimuth (deg) | 10°, 10°, 0° |
 | `screenGx`, `screenGy` | Super-Gaussian exponents | 1 |
-| `screenAbgA`, `screenAbgB`, `screenAbgG`, `screenCosN` | ABG and cosⁿ parameters | 1/2/2, 1.5 |
+| `screenAbgA`, `screenAbgB`, `screenAbgG`, `screenCosN` | ABG and cosⁿ parameters | 1, 2, 2 and 1.5 |
 | `screenMaxTheta` | Max emission half-angle (deg). To change it, send `screenEmissionModel` in the same call | 90° |
 | `screenWavelengthRed`, `screenWavelengthGreen`, `screenWavelengthBlue` | Channel wavelengths (nm); custom beam uses red only | 630 / 532 / 465 |
 | `screenTransmittanceUrl` (+ `Name`, `Width`, `Height`) | Uploaded intensity image | — |
@@ -81,7 +81,7 @@ Both are pixel grids. Each pixel emits with the chosen angular model.
 
 Images are uploaded with `3doptix_request_file_upload(contentType: "image/png", category: "screen_image",
 setupId)` — `setupId` is required for this category. When `get_upload_status` completes, its metadata
-carries the image width/height; pass them as the `…Width`/`…Height` fields. The full upload flow is
+carries the image width and height; pass them as the `…Width` and `…Height` fields. The full upload flow is
 in the `3doptix-import` skill.
 
 ### Imaging a picture through a lens
@@ -136,10 +136,10 @@ Run analytically before placing parts; flag only conflicts with the spec.
 | Multiplet feasibility | `3doptix_calculate_multiplet_min_thickness` |
 
 **Beam expander with a negative first lens** (shorter, no focus inside): for the magnification M and the length d,
-`f₁ = −d/(M − 1)` and `f₂ = M·d/(M − 1)`. Search the catalog for a plano-concave and a plano-convex lens near these
+`f₁ = −d / (M − 1)` and `f₂ = M·d / (M − 1)`. Search the catalog for a plano-concave and a plano-convex lens near these
 values. Keep the ratio M; the length may differ.
 
-A plano lens has `f = R/(n−1)` exactly, with no thickness term. So a two-plano-lens afocal expander
+A plano lens has `f = R / (n−1)` exactly, with no thickness term. So a two-plano-lens afocal expander
 in one glass has magnification `M = R_curved,2 / R_curved,1`. The beam diameter grows by |M|. The
 ratio does not depend on wavelength or thickness, but the output is collimated only at the wavelength where the
 principal planes are exactly `f₁ + f₂` apart (f₁ is negative for a negative first lens). Set the spacing for the design

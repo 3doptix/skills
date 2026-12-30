@@ -8,13 +8,13 @@ description: "Work on a 3DOptix setup that already exists: open, inspect or expl
 There is no build checklist and no layout-approval gate here: the layout already exists. The job
 is to understand it accurately, change exactly what the user asked, and leave it working.
 
-Paths count from this skill's folder, also in reference files. The `3doptix-workflow` skill of this plugin holds the texts that
-all skills share: the conventions (part 2 of its SKILL.md, §C1 to §C12), the placement checks (part 3, §K1 to §K8) and the
-reference files. If one of its files doesn't exist, stop before you build, change or run anything. Tell the user
+The `3doptix-workflow` skill of this plugin holds the texts that all skills share: the conventions (its part 2, §C1 to §C12),
+the placement checks (its part 3, §K1 to §K8) and all reference files. Its folder `3doptix-workflow` lies next to the folder of
+this skill. If one of its files doesn't exist, stop before you build, change or run anything. Tell the user
 that the plugin is incomplete, and to install the whole plugin.
 
-**Read first:** part 2 of `../3doptix-workflow/SKILL.md` (safety rules, pose = front vertex, facing rule and fold table,
-ID traps) and part 3 of `../3doptix-workflow/SKILL.md` (orientation, collision and duplicate checks).
+**Read first:** part 2 of the `3doptix-workflow` skill (safety rules, pose = front vertex, facing rule and fold table,
+ID traps) and part 3 of the `3doptix-workflow` skill (orientation, collision and duplicate checks).
 
 ---
 
@@ -52,7 +52,7 @@ Record the **old value** of anything you change, so it can be reverted exactly �
 | Change | How |
 |---|---|
 | Move / rotate a part | Collision check (placement checks §K6) → `3doptix_parts_configure` → front-face check if in a rotated arm (§K3) |
-| Reconfigure a source | `3doptix_light_source_configure` (see `../3doptix-workflow/references/source-and-optical-calculations.md`) |
+| Reconfigure a source | `3doptix_light_source_configure` (see `references/source-and-optical-calculations.md`) |
 | Reconfigure a detector | `3doptix_detector_configure` (size ≤ 200 mm per side) |
 | Change an aperture | `3doptix_aperture_configure`, only the fields that change. The user's own aperture changes in every setup that uses it (conventions §C1) |
 | Move several parts at once | `3doptix_parts_set_poses` — all are checked first, then saved together |
@@ -66,7 +66,7 @@ Record the **old value** of anything you change, so it can be reverted exactly �
 
 **Coordinate systems (advanced).** `3doptix_cs_pose_get(lcs, rcs?)` returns one coordinate system's
 pose relative to another (or to global) — use it to answer "where is lens 2 relative to mirror 1"
-precisely. `3doptix_part_update_cs` re-assigns a part's local/reference coordinate systems, which
+precisely. `3doptix_part_update_cs` re-assigns a part's local and reference coordinate systems, which
 moves the part; use it only when the user explicitly wants a part referenced to another, read the
 current CS first, and verify with `cs_pose_get` afterwards.
 
@@ -111,7 +111,7 @@ Check in this order:
    optics (common after a file import) — check its `global_pose` and direction.
 7. **Detector misses the beam** — compare the beam position one surface upstream with the detector's position
    and size.
-8. **An omnidirectional source wastes its rays.** Enable aiming at the first optic (`../3doptix-workflow/references/source-and-optical-calculations.md` §2).
+8. **An omnidirectional source wastes its rays.** Enable aiming at the first optic (`references/source-and-optical-calculations.md` §2).
 9. **A filter or coating band misses the source wavelength.** Compare the band in the part name with the source
    wavelengths.
 10. **The detector is in the reflected arm of a dichroic.** Use a part of subtype *Dichroic Mirror*.
@@ -125,10 +125,10 @@ An upstream detector is never the cause: detectors don't block light at any opac
 - Fresnel losses (≈ 4 % per uncoated surface) show up in the power, not in the ray count, and are not a fault.
 
 ### Focus or spot in the wrong place
-- **Pose treated as centre:** the pose is the front vertex; every gap computed from centres is off by t/2.
+- **Pose treated as centre:** the pose is the front vertex; every gap computed from centres is off by t / 2.
 - **Detector placed at EFL from the lens pose** instead of `z_lens + T + BFL`.
 - **Reversed lens** in a rotated arm.
-- **Wrong refractive index:** check `opticalProperties/refractiveIndices` in the JSON report; if a
+- **Wrong refractive index:** check `refractiveIndices` in `opticalProperties` in the JSON report; if a
   value differs from the glass datasheet, use another catalog entry of the same glass.
 - **Residual divergence in an afocal system:** separation must be between principal planes
   (f₁ + f₂), not vertices.
@@ -158,7 +158,7 @@ with `3doptix_cad_configure`. Catalog mounts take none.
 
 ## Parameters
 
-`scatteringData/parameters`:
+`parameters` in `scatteringData`:
 
 | Field | Range | Notes |
 |---|---|---|

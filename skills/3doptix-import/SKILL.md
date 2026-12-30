@@ -1,17 +1,17 @@
 ---
 name: 3doptix-import
-description: "Bring existing designs and files into 3DOptix: convert Zemax .zmx or CODE V .seq lens files directly into a setup, import .opt setup files, upload STEP/STP CAD parts as mechanics or as optical elements (glass, mirrors, light guides), upload images for screen or custom-beam light sources, and start from a ready-made starter template. Use whenever the user has a file to upload, mentions Zemax, OpticStudio, CODE V, a lens prescription file, a STEP/CAD model, a lens prescription from a paper or patent, or an .opt file, or wants to start from an existing design or template rather than from scratch."
+description: "Bring existing designs and files into 3DOptix: convert Zemax .zmx or CODE V .seq lens files directly into a setup, import .opt setup files, upload STEP/STP CAD parts as mechanics or as optical elements (glass, mirrors, light guides), upload images for screen or custom-beam light sources, and start from a ready-made starter template. Use whenever the user has a file to upload, mentions Zemax, OpticStudio, CODE V, a lens prescription file, a STEP or CAD model, a lens prescription from a paper or patent, or an .opt file, or wants to start from an existing design or template rather than from scratch."
 ---
 
 # 3DOptix — Import Files & Start from Templates
 
-Paths count from this skill's folder, also in reference files. The `3doptix-workflow` skill of this plugin holds the texts that
-all skills share: the conventions (part 2 of its SKILL.md, §C1 to §C12), the placement checks (part 3, §K1 to §K8) and the
-reference files. If one of its files doesn't exist, stop before you build, change or run anything. Tell the user
+The `3doptix-workflow` skill of this plugin holds the texts that all skills share: the conventions (its part 2, §C1 to §C12),
+the placement checks (its part 3, §K1 to §K8) and all reference files. Its folder `3doptix-workflow` lies next to the folder of
+this skill. If one of its files doesn't exist, stop before you build, change or run anything. Tell the user
 that the plugin is incomplete, and to install the whole plugin.
 
 MCP agents cannot receive files directly. Every file goes through a one-time browser upload page,
-then a conversion tool. **Read part 2 of `../3doptix-workflow/SKILL.md`** before changing anything in the
+then a conversion tool. **Read part 2 of the `3doptix-workflow` skill** before changing anything in the
 resulting setup.
 
 ---
@@ -47,7 +47,7 @@ Other Zemax formats: binary `.ZOS` files, `.ZAR` archives and `.ZMF` lens catalo
 |---|---|
 | `seq_zmx`, `setup`, `ray_file` | `application/octet-stream` |
 | `cad` | `application/step` |
-| `screen_image`, `image` | `image/png` (or `image/jpeg`) |
+| `screen_image`, `image` | `image/png` (JPEG works too, with its own MIME type) |
 
 | Problem | Action |
 |---|---|
@@ -68,7 +68,7 @@ Other Zemax formats: binary `.ZOS` files, `.ZAR` archives and `.ZMF` lens catalo
 - The new setup is in mm. It is not listed publicly, but anyone who has its link can view it (conventions §C7).
 - The converter creates the optics and the file's **imaging system** (stop, fields, wavelengths, object and image
   distance). It removes the file's own light source and detector, so lens analyses and the optimizer work at
-  once (`../3doptix-workflow/references/optimization-workflow.md`), while `3doptix_simulation_run` needs a source first.
+  once (`references/optimization-workflow.md`), while `3doptix_simulation_run` needs a source first.
 - `created: false` in `imaging_system` comes with `reasons`. Report them and, if it makes sense, define the system
   with `3doptix_imaging_system_create`.
 - The import covers geometry, glasses and the imaging system. **Set the coatings afterwards** when transmission or
@@ -86,7 +86,7 @@ Other Zemax formats: binary `.ZOS` files, `.ZAR` archives and `.ZMF` lens catalo
    sharing off.
 2. Snapshot the setup (`3doptix_parts_list`, `parts_get_detailed`) for parts and positions.
 3. Run `3doptix_imaging_system_prescription`. It has the radii, thicknesses, glasses and diameters: compare them, and
-   EFL, F/# and track, with the original design. A clear difference points at a surface or glass that was approximated.
+   EFL, F-number and track, with the original design. A clear difference points at a surface or glass that was approximated.
    Report `transmission` in `metrics` too: it is the share of light that gets through at each field point, so a low value at the
    edge means dark corners.
 4. Offer the lens analyses. For "where are the aberrations worst", run `spot`, `wavefront`, `field_curvature`,
@@ -154,7 +154,7 @@ Call `3doptix_get_tool_guide("cad_upload_and_process")` for full parameters.
 - `setupId` is **required** for `screen_image` — it decides where the image is stored.
 - The completed status's metadata includes the image width and height; pass them as
   `screenTransmittanceWidth` and `screenTransmittanceHeight`, or `screenPhaseWidth` and `screenPhaseHeight` (they set the pixel grid).
-- Source parameters (size, emission model, RGB wavelengths) are in `../3doptix-workflow/references/source-and-optical-calculations.md` §3.
+- Source parameters (size, emission model, RGB wavelengths) are in `references/source-and-optical-calculations.md` §3.
 
 ---
 
@@ -182,8 +182,8 @@ experiment. `3doptix_get_tool_guide("setup_create_from_template")` has details.
    drawing or assumed. Show it to the user before creating parts.
 2. Find each glass with `3doptix_material_search_by_name`. State any substitute.
 3. Create single lenses with `3doptix_lens_create` and cemented groups with `3doptix_multiplet_create`. Read the sign
-   rule in `../3doptix-workflow/references/custom-catalog-components.md` first: papers and patents use the same one, with a positive
+   rule in `references/custom-catalog-components.md` first: papers and patents use the same one, with a positive
    radius when the centre of curvature is on the image side.
 4. Place each element by its front vertex, from the running sum of the thicknesses.
-5. Define an imaging system (`../3doptix-workflow/references/optimization-workflow.md`) and compare focal length, F-number and track with the
+5. Define an imaging system (`references/optimization-workflow.md`) and compare focal length, F-number and track with the
    published values.

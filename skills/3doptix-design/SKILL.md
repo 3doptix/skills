@@ -1,6 +1,6 @@
 ---
 name: 3doptix-design
-description: "Design and build a NEW optical system in 3DOptix from a specification or idea, e.g. 'build a 3x beam expander for a 632 nm laser', 'design a fibre collimator', 'make a folded relay with two mirrors', 'set up a simple spectrometer'. Covers feasibility checks, proposing a layout for approval, creating the setup, choosing catalog or custom optics, placing light sources and detectors, and the first ray-trace. Also for beginners who have a goal but no numbers yet: it offers a short guided mode with ready-made choices. Not for changing, debugging or analysing a setup that already exists (use 3doptix-edit-and-troubleshoot or 3doptix-analysis), and not for importing a Zemax/CODE V/.opt file (use 3doptix-import)."
+description: "Design and build a NEW optical system in 3DOptix from a specification or idea, e.g. 'build a 3x beam expander for a 632 nm laser', 'design a fibre collimator', 'make a folded relay with two mirrors', 'set up a simple spectrometer'. Covers feasibility checks, proposing a layout for approval, creating the setup, choosing catalog or custom optics, placing light sources and detectors, and the first ray-trace. Also for beginners who have a goal but no numbers yet: it offers a short guided mode with ready-made choices. Not for changing, debugging or analysing a setup that already exists (use 3doptix-edit-and-troubleshoot or 3doptix-analysis), and not for importing a Zemax, CODE V or .opt file (use 3doptix-import)."
 ---
 
 # 3DOptix — Design a New Setup
@@ -9,12 +9,12 @@ Goal: a **working prototype** of the system the user described — not a final o
 Make clear engineering calls yourself; stop only at the gates below or when a decision is
 genuinely the user's.
 
-Paths count from this skill's folder, also in reference files. The `3doptix-workflow` skill of this plugin holds the texts that
-all skills share: the conventions (part 2 of its SKILL.md, §C1 to §C12), the placement checks (part 3, §K1 to §K8) and the
-reference files. If one of its files doesn't exist, stop before you build, change or run anything. Tell the user
+The `3doptix-workflow` skill of this plugin holds the texts that all skills share: the conventions (its part 2, §C1 to §C12),
+the placement checks (its part 3, §K1 to §K8) and all reference files. Its folder `3doptix-workflow` lies next to the folder of
+this skill. If one of its files doesn't exist, stop before you build, change or run anything. Tell the user
 that the plugin is incomplete, and to install the whole plugin.
 
-**Read first:** part 2 of `../3doptix-workflow/SKILL.md` (safety rules, pose = front vertex, axis height y = 100 mm, facing
+**Read first:** part 2 of the `3doptix-workflow` skill (safety rules, pose = front vertex, axis height y = 100 mm, facing
 rule and fold table, ID traps). It applies to every step here.
 
 ---
@@ -65,7 +65,7 @@ would you rather describe the system yourself?"*
 If the request has enough information, summarise it in 2–3 sentences and continue. Otherwise ask a
 short numbered list of only what you need (purpose, wavelength, scale, key spec).
 
-For a beam expander, a collimator, a fibre or any other diverging source, read `../3doptix-workflow/references/source-and-optical-calculations.md` §4–§6 now:
+For a beam expander, a collimator, a fibre or any other diverging source, read `references/source-and-optical-calculations.md` §4–§6 now:
 it has the collimation and Gaussian-beam relations and the calculation tools.
 
 Then run the **feasibility checks** before searching for any part. Never resolve a contradiction
@@ -96,29 +96,29 @@ silently.
    the centre only, so say that before building. The outer points come from the built system, which costs no quota.
 
 If a step fails, tell the user with the numbers before building, and offer options. After building, define the
-imaging system and read spot and MTF from it (`../3doptix-workflow/references/optimization-workflow.md`); the wavefront is for information. The
+imaging system and read spot and MTF from it (`references/optimization-workflow.md`); the wavefront is for information. The
 design passes when all three hold at every field point:
 
-- twice the RMS spot radius is within the required spot. Use the value for all wavelengths, `metrics/rms_spot` of
+- twice the RMS spot radius is within the required spot. Use the value for all wavelengths, `rms_spot` in `metrics` of
   `3doptix_imaging_system_prescription` (a radius in mm);
 - the Airy diameter is within the required spot. With the tool's `fno_working` it is `2.44·λ·fno_working`, because
   that number already contains `(1 + |m|)`;
 - the MTF is high enough at the frequency of the detail, `1 / (2 × required spot)`. With the spot in mm this gives
-  lp/mm. Aim for 0.3 or more unless the user has a value (how to read it: `../3doptix-workflow/references/optimization-workflow.md` §2).
+  lp/mm. Aim for 0.3 or more unless the user has a value (how to read it: `references/optimization-workflow.md` §2).
 
 Say so when a margin is below 10 %.
 
-**Check that the object area fits:** the absolute value of `metrics/magnification` (it is negative for an inverted image)
+**Check that the object area fits:** the absolute value of `magnification` in `metrics` (it is negative for an inverted image)
 × object width and height must be within the sensor. A stock lens is rarely exactly f, so it can be off by a percent or
 two. If the area doesn't fit, propose an object distance that is larger by about the same percentage, then refocus.
 Recalculate the required spot with the real magnification.
 
 **If the outer field points fail:**
-1. Refocus with the image distance only (`../3doptix-workflow/references/optimization-workflow.md` §3, "Refocus first"). It balances all field
+1. Refocus with the image distance only (`references/optimization-workflow.md` §3, "Refocus first"). It balances all field
    points, so check the centre again.
 2. If the spot fails and the Airy diameter still has room, close the stop further, up to the largest F-number, and
    refocus once more. Tell the user how thin the remaining margin is.
-3. For a field of about 4° or more, turn the lens and add a front diaphragm (`../3doptix-workflow/references/optimization-workflow.md` §2,
+3. For a field of about 4° or more, turn the lens and add a front diaphragm (`references/optimization-workflow.md` §2,
    "Sharper corners"). That turns a part and adds one: ask first, unless the approved plan names it.
 4. Still failing: the lens type is the limit. Tell the user which points fail and by how much, and offer a coarser
    detail, a smaller area, or a design with several lenses.
@@ -151,15 +151,15 @@ Work in optical-path order, one element at a time:
 
 1. **Choose the part.** Search the catalog first (type-specific `3doptix_search_*`; see the
    `3doptix-workflow` skill §3 if available). Prefer catalog parts. If none is close enough, create
-   one — **read `../3doptix-workflow/references/custom-catalog-components.md` first**; never eyeball radii. For a first-order layout
+   one — **read `references/custom-catalog-components.md` first**; never eyeball radii. For a first-order layout
    an ideal lens is enough: `3doptix_paraxial_lens_create(diameter, efl)`.
    When a focal-length filter returns nothing, search by subtype or by part number, e.g. `query: "AC254-050"`.
    A catalog focal length holds near its reference wavelength (often 588 nm). For any other wavelength, take the index with
    `3doptix_calculate_refractive_index` and recompute the focal length from the radii. Before you set the distances between lenses, read "BFL and detector position" in
-   `../3doptix-workflow/references/custom-catalog-components.md`, and place lenses by back focal length.
+   `references/custom-catalog-components.md`, and place lenses by back focal length.
 2. **Add it** with `3doptix_setup_add_optics(componentNumberId = number_id, pose)`. The pose is the
    **front vertex** — compute axial positions from front/back vertices, not centres.
-3. **Check it** with part 3 of `../3doptix-workflow/SKILL.md`: classify (§K1), then the matching checklist,
+3. **Check it** with part 3 of the `3doptix-workflow` skill: classify (§K1), then the matching checklist,
    the front-face check for any part in a rotated arm (§K3), and the collision check (§K6).
 4. State any approximation (what you chose, the target, the key difference) and continue.
 
@@ -170,13 +170,13 @@ parts on large setups. Don't regenerate the widget URL after each part.
 
 | Needed | Do |
 |---|---|
-| Lens analyses of an imaging lens only (spot, MTF, wavefront, distortion) | Define the imaging system now (`../3doptix-workflow/references/optimization-workflow.md` §2). It creates the image detector itself and needs no light source. Skip Steps 5 to 7 |
+| Lens analyses of an imaging lens only (spot, MTF, wavefront, distortion) | Define the imaging system now (`references/optimization-workflow.md` §2). It creates the image detector itself and needs no light source. Skip Steps 5 to 7 |
 | A ray trace only | Steps 5 to 7 |
 | Both | Define the imaging system now, then call `3doptix_parts_list` again. In Step 6, use its image detector instead of placing a second one in the same plane |
 
 ## Step 5 — Place light source(s)
 
-Choose and configure the source with `../3doptix-workflow/references/source-and-optical-calculations.md` (source types, LEDs and
+Choose and configure the source with `references/source-and-optical-calculations.md` (source types, LEDs and
 screens, aiming, collimating diverging sources). `3doptix_parts_list` first — reuse an existing source
 with `light_source_configure` rather than duplicating. Ask only for parameters you cannot
 reasonably assume.
@@ -205,13 +205,13 @@ matters. Say which numbers were simulated and which were calculated. Flag design
 iteration. With lens analyses only, show one row per field point instead: value, limit, pass or fail.
 
 Then hand over to analysis: offer only the analyses that apply (the `3doptix-analysis` skill decides
-which, and how to run them; without that skill read `../3doptix-workflow/references/analysis-workflow.md`). **Never run
+which, and how to run them; without that skill read `references/analysis-workflow.md`). **Never run
 `3doptix_analysis_run` unless the user chose it or approved it in a plan.**
 If the beam misses the detector, or collection is far below what the design predicts, diagnose geometry first
 (the `3doptix-edit-and-troubleshoot` skill has the troubleshooting tree) rather than offering analyses.
 
 For an imaging lens, PSF, MTF, wavefront, distortion and lens optimisation come from the imaging-system tools:
-`../3doptix-workflow/references/optimization-workflow.md`. If the user wants to keep improving a metric, switch to `3doptix-optimize`.
+`references/optimization-workflow.md`. If the user wants to keep improving a metric, switch to `3doptix-optimize`.
 
 ---
 
@@ -280,15 +280,15 @@ check passes, otherwise a doublet. For a very far object ask for the angle of vi
 the area, and skip the question about the smallest detail.
 
 Spot and MTF charts are not a picture of the object. When the user wants to see the picture on the sensor, add a
-screen source with their image at the object (`../3doptix-workflow/references/source-and-optical-calculations.md` §3) and list that analysis under "Runs".
+screen source with their image at the object (`references/source-and-optical-calculations.md` §3) and list that analysis under "Runs".
 
 With all recommended values: |m| = 0.33, f ≈ 50 mm, required spot 33 µm, F-number at most 15 (set by 656 nm), so start
-at F/14. A single lens would blur about 37 µm through colour, so the answer is a doublet of f = 50 mm with
+at an F-number of 14. A single lens would blur about 37 µm through colour, so the answer is a doublet of f = 50 mm with
 `stop: { radius: 1.8 }`. The doublets tried with these values (`edm_32-323`, `thr_ac254-050-a`) pass at all three field
 points after one refocus. Check any other lens, and calculate again for other choices.
 
 One stock doublet resolves a detail of 100 µm for nearly every choice in this table, but 50 µm only for a few and 20 µm
-for none. With 50 µm, expect to need the turned lens with a front diaphragm (`../3doptix-workflow/references/optimization-workflow.md` §2,
+for none. With 50 µm, expect to need the turned lens with a front diaphragm (`references/optimization-workflow.md` §2,
 "Sharper corners"), and even that may fail. Say so **before** building, and offer a coarser detail, a smaller area or a
 design with several lenses.
 
@@ -301,9 +301,9 @@ design with several lenses.
 | What should happen? | **expand 5×** · expand 10× · focus to a spot · collimate a diverging beam |
 | Longest allowed length? | **200 mm** · 500 mm · no limit |
 
-Check against: magnification `M = −f₂/f₁`, lens spacing `f₁ + f₂`, output diameter `|M| × input`. M is negative
+Check against: magnification `M = −f₂ / f₁`, lens spacing `f₁ + f₂`, output diameter `|M| × input`. M is negative
 when the beam has a focus between the lenses. Use a negative first lens unless the user needs that focus. Its focal
-lengths and how to find the pair are in `../3doptix-workflow/references/source-and-optical-calculations.md` §6.
+lengths and how to find the pair are in `references/source-and-optical-calculations.md` §6.
 
 ### Illumination
 
@@ -315,19 +315,19 @@ lengths and how to find the pair are in `../3doptix-workflow/references/source-a
 | What matters most? | **even light** · as much light as possible on the target |
 
 Check against: a bare Lambertian source puts `sin²θ` of its power inside the half-angle θ. No design can put more
-light on the target than the source emits. Set up the LED as in `../3doptix-workflow/references/source-and-optical-calculations.md` §1.
+light on the target than the source emits. Set up the LED as in `references/source-and-optical-calculations.md` §1.
 
 ### Spectrometer
 
 | Question | Choices |
 |---|---|
 | Wavelength range? | **400–700 nm** · 500–1000 nm · 700–1100 nm |
-| Grating? | 300 lines/mm · **600 lines/mm** · 1200 lines/mm |
+| Grating? | 300 lines per mm · **600 lines per mm** · 1200 lines per mm |
 | Focal length in front of the detector? | 75 mm · **100 mm** · 150 mm |
 | Detector width? | 13 mm · **28.7 mm** |
 
 Check against: `m·λ = d·(sin α + sin β)` for the two ends and the middle of the range, and
-`dx/dλ = f·m / (d·cos β)`. The whole range must fit on the detector: with the recommended values it covers about
+`dx / dλ = f·m / (d·cos β)`. The whole range must fit on the detector: with the recommended values it covers about
 18 mm.
 
 ### Interferometer
