@@ -1,9 +1,12 @@
 ---
-name: 3doptix-connect
-description: "Use when the 3DOptix MCP server is not connected, returns an authentication error, or the user is installing the 3DOptix plugin for the first time. Guides sign-in and verifies the connection."
+name: 3doptix-setup
+description: "Use when the 3DOptix MCP server is not connected, returns an authentication error, or the user is installing the 3DOptix plugin for the first time. Guides sign-in and verifies the connection. Not for creating, opening or changing an optical setup (use 3doptix-design or 3doptix-edit-and-troubleshoot)."
 ---
 
 # Connecting 3DOptix
+
+This skill is about the connection and sign-in only. To build or change an optical setup, use `3doptix-design` or
+`3doptix-edit-and-troubleshoot`.
 
 This plugin brings its own remote server, `3doptix`. It requires a 3DOptix account. Sign-in happens in the browser, so
 there is no key to paste and nothing to add to a config file.

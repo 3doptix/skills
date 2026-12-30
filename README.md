@@ -31,10 +31,10 @@ plugin are not listed publicly, but anyone who has the link to one can view it. 
 | 3doptix-analysis | Simulation, spot and irradiance, phase and spectral analyses; PSF, MTF, wavefront and distortion of imaging lenses; ray tables and CSV export |
 | 3doptix-optimize | The built-in optimizer for imaging lenses; structured one-variable-at-a-time optimisation for every other layout |
 | 3doptix-import | Zemax and CODE V lens files, 3DOptix setup files, STEP parts, published lens prescriptions, images for screen sources, starter templates |
-| 3doptix-catalog-and-mounts | Core conventions; searching the optics and optomechanics catalogs; mounting optics; custom lenses, mirrors, gratings and apertures |
-| 3doptix-connect | Connecting and checking the 3DOptix server; helps when sign-in fails |
+| 3doptix-workflow | Core conventions; searching the optics and optomechanics catalogs; mounting optics; custom lenses, mirrors, gratings and apertures |
+| 3doptix-setup | Connecting and checking the 3DOptix server; helps when sign-in fails |
 
-The skills share the reference files in the folder named shared.
+The skills share the conventions and reference files of 3doptix-workflow.
 
 ## Try it
 

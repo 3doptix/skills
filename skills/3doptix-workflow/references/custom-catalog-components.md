@@ -43,7 +43,7 @@ EFL must match target within ≤ 1 % (≤ 0.1 % for precision systems). If off: 
 
 Always report **BFL** and principal plane shift `H = EFL − BFL` to the user. Compute BFL analytically:
 `BFL = EFL·(1 - (n-1)·T / (n·R1))`
-Detector position — the lens `pose` is its **front vertex** (conventions §3), so the back vertex sits at `z_lens + T`:
+Detector position — the lens `pose` is its **front vertex** (conventions §C3), so the back vertex sits at `z_lens + T`:
 `z_detector = z_lens + T + BFL`. Never place the detector at EFL from the pose point.
 
 For the distance in front of the lens use the front focal length, `FFL = EFL·(1 + (n−1)·T / (n·R2))`, measured from the

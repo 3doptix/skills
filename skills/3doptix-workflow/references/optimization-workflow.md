@@ -1,4 +1,4 @@
-# 3DOptix MCP — Imaging Systems
+# 3DOptix MCP — Imaging Systems and the Built-in Optimizer
 
 An imaging system is a named group in a setup: lenses, a stop, an object, an image distance, fields and
 wavelengths. The `3doptix_imaging_system_*` tools work on a fast lens model. They spend **no GPU time** and need
@@ -66,7 +66,7 @@ needed: with the lens in its usual direction a front diaphragm doesn't help.
 
 1. Check the lens diameter: it must be at least `f/N + 2·(distance to the diaphragm)·tan(field angle)`, or the lens edge
    cuts the corner beam.
-2. Turn the lens so that its flatter outer face looks at the object (conventions §4.3).
+2. Turn the lens so that its flatter outer face looks at the object (conventions §C4.3).
 3. The hole radius for a wanted working F-number N_w is
    `r = |m| × (distance from object to diaphragm) / (2 × N_w)`; for an object at infinity it is `f / (2·N)`. Make a round
    diaphragm: `3doptix_aperture_create(variant: "elliptical", …)` with this radius as `innerRadiusX` and `innerRadiusY` and the
@@ -114,7 +114,7 @@ To move the diaphragm in an existing system:
    `settings/timeLimitSeconds` (default 120, at most 600). A new run starts from the saved design, not from the partial
    one. If 600 s is not enough either, report the partial result as such.
    `rms_spot_um` in the optimizer's summary covers all wavelengths.
-   Check the gaps and lens edges of the new design against conventions §11. If one is too thin to build, run again with a
+   Check the gaps and lens edges of the new design against conventions §C11. If one is too thin to build, run again with a
    limit: in an advanced run a row such as `{ type: "edge_thickness", mode: "min", min: 1, faceId }`, or `clearance` for
    an air gap.
 7. **Show three columns: now, refocused only, new lenses,** all with the same fields and wavelengths. Changed

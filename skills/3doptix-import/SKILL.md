@@ -5,12 +5,13 @@ description: "Bring existing designs and files into 3DOptix: convert Zemax .zmx 
 
 # 3DOptix — Import Files & Start from Templates
 
-Paths count from this skill's folder, also in reference files and shared files. `../../shared/` is the plugin's shared folder. If
-a shared file doesn't exist, stop before you build, change or run anything. Tell the user that the plugin is incomplete, and
-to install the whole plugin or to copy its `shared` folder next to `skills`.
+Paths count from this skill's folder, also in reference files. The `3doptix-workflow` skill of this plugin holds the texts that
+all skills share: the conventions (part 2 of its SKILL.md, §C1 to §C12), the placement checks (part 3, §K1 to §K8) and the
+reference files. If one of its files doesn't exist, stop before you build, change or run anything. Tell the user
+that the plugin is incomplete, and to install the whole plugin.
 
 MCP agents cannot receive files directly. Every file goes through a one-time browser upload page,
-then a conversion tool. **Read `../../shared/conventions.md`** before changing anything in the
+then a conversion tool. **Read part 2 of `../3doptix-workflow/SKILL.md`** before changing anything in the
 resulting setup.
 
 ---
@@ -64,10 +65,10 @@ Other Zemax formats: binary `.ZOS` files, `.ZAR` archives and `.ZMF` lens catalo
 
 - `setupName`: default to the file name plus a timestamp (`[Name]_YYYY-MM-DD_HH-MM`); check
   `3doptix_setup_list` (`limit: 200`) for clashes.
-- The new setup is in mm. It is not listed publicly, but anyone who has its link can view it (conventions §7).
+- The new setup is in mm. It is not listed publicly, but anyone who has its link can view it (conventions §C7).
 - The converter creates the optics and the file's **imaging system** (stop, fields, wavelengths, object and image
   distance). It removes the file's own light source and detector, so lens analyses and the optimizer work at
-  once (`../../shared/imaging-systems.md`), while `3doptix_simulation_run` needs a source first.
+  once (`../3doptix-workflow/references/optimization-workflow.md`), while `3doptix_simulation_run` needs a source first.
 - `created: false` in `imaging_system` comes with `reasons`. Report them and, if it makes sense, define the system
   with `3doptix_imaging_system_create`.
 - The import covers geometry, glasses and the imaging system. **Set the coatings afterwards** when transmission or
@@ -81,7 +82,7 @@ Other Zemax formats: binary `.ZOS` files, `.ZAR` archives and `.ZMF` lens catalo
   to a substitute, apertures).
 
 **After conversion:**
-1. Share the widget URL and say who can open it (conventions §7). For a confidential design ask first, or switch link
+1. Share the widget URL and say who can open it (conventions §C7). For a confidential design ask first, or switch link
    sharing off.
 2. Snapshot the setup (`3doptix_parts_list`, `parts_get_detailed`) for parts and positions.
 3. Run `3doptix_imaging_system_prescription`. It has the radii, thicknesses, glasses and diameters: compare them, and
@@ -105,7 +106,7 @@ user to the contact page of the 3DOptix website if it still fails.
 3. `3doptix_setup_create_from_file` with `s3Url`; `setupName` and `unit` are optional.
 
 - `setupName` overrides the name stored in the file; `unit` (`"mm"`/`"inch"`) overrides its units.
-- The created setup is not listed publicly, but anyone who has its link can view it (conventions §7). Snapshot it and
+- The created setup is not listed publicly, but anyone who has its link can view it (conventions §C7). Snapshot it and
   share the widget as in §3.
 
 ---
@@ -134,7 +135,7 @@ user to the contact page of the 3DOptix website if it still fails.
   scattering. Take the face paths from `3doptix_cad_get`. For a custom mirror, import as `OPTO_MECHANICS` and set
   `ideal_reflector` on the mirror faces.
 - Such a change applies to the part itself, in every setup that uses it. Tell the user first when the part is already
-  in use elsewhere (conventions §1).
+  in use elsewhere (conventions §C1).
 - **Leave at least one face of the part at its default setting**, whichever type it is.
 - Only STEP/STP files are accepted. Ask the user to export STL, IGES or OBJ models as STEP from their CAD tool.
 
@@ -153,7 +154,7 @@ Call `3doptix_get_tool_guide("cad_upload_and_process")` for full parameters.
 - `setupId` is **required** for `screen_image` — it decides where the image is stored.
 - The completed status's metadata includes the image width and height; pass them as
   `screenTransmittanceWidth` and `screenTransmittanceHeight`, or `screenPhaseWidth` and `screenPhaseHeight` (they set the pixel grid).
-- Source parameters (size, emission model, RGB wavelengths) are in `../../shared/sources.md` §3.
+- Source parameters (size, emission model, RGB wavelengths) are in `../3doptix-workflow/references/source-and-optical-calculations.md` §3.
 
 ---
 
@@ -181,8 +182,8 @@ experiment. `3doptix_get_tool_guide("setup_create_from_template")` has details.
    drawing or assumed. Show it to the user before creating parts.
 2. Find each glass with `3doptix_material_search_by_name`. State any substitute.
 3. Create single lenses with `3doptix_lens_create` and cemented groups with `3doptix_multiplet_create`. Read the sign
-   rule in `../../shared/custom-catalog-components.md` first: papers and patents use the same one, with a positive
+   rule in `../3doptix-workflow/references/custom-catalog-components.md` first: papers and patents use the same one, with a positive
    radius when the centre of curvature is on the image side.
 4. Place each element by its front vertex, from the running sum of the thicknesses.
-5. Define an imaging system (`../../shared/imaging-systems.md`) and compare focal length, F-number and track with the
+5. Define an imaging system (`../3doptix-workflow/references/optimization-workflow.md`) and compare focal length, F-number and track with the
    published values.

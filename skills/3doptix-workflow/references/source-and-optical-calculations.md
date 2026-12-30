@@ -101,7 +101,7 @@ in the `3doptix-import` skill.
 - Required EFL: `f = beam_radius_target / tan(θ_half)`.
 - Lens NA ≥ sin(θ_half).
 - Source-to-lens distance must equal the chosen EFL (measured to the lens's principal plane, not its
-  front vertex — see conventions §3). If they differ, flag and resolve with the user before placing.
+  front vertex — see conventions §C3). If they differ, flag and resolve with the user before placing.
 - After choosing the lens, recompute the expected output divergence and check it against the spec.
 - Unspecified emitter size → Ø0.1 mm (half-width 0.05 mm); tell the user.
 - When the design needs a collimated beam, put the collimating lens first. A lens that images the source or the

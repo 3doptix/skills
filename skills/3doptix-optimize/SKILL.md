@@ -8,17 +8,18 @@ description: "Optimise a 3DOptix design. Imaging lenses: run the built-in optimi
 Two ways to improve a design: the built-in optimizer for imaging lenses, and a phase-by-phase manual protocol
 for every other layout.
 
-Paths count from this skill's folder, also in reference files and shared files. `../../shared/` is the plugin's shared folder. If
-a shared file doesn't exist, stop before you build, change or run anything. Tell the user that the plugin is incomplete, and
-to install the whole plugin or to copy its `shared` folder next to `skills`.
+Paths count from this skill's folder, also in reference files. The `3doptix-workflow` skill of this plugin holds the texts that
+all skills share: the conventions (part 2 of its SKILL.md, §C1 to §C12), the placement checks (part 3, §K1 to §K8) and the
+reference files. If one of its files doesn't exist, stop before you build, change or run anything. Tell the user
+that the plugin is incomplete, and to install the whole plugin.
 
-**Built-in optimizer** (straight imaging lens, see the next section): read `../../shared/conventions.md` and
-`../../shared/imaging-systems.md`; the other files are not needed.
+**Built-in optimizer** (straight imaging lens, see the next section): read part 2 of `../3doptix-workflow/SKILL.md` and
+`../3doptix-workflow/references/optimization-workflow.md`; the other files are not needed.
 
-**Manual protocol, read first:** `../../shared/conventions.md` (safety rules, pose = front vertex, iteration limit),
-`../../shared/placement-checks.md` (collision and front-face checks — the collision check in Step B
-follows its §6), `../../shared/ray-table.md` (what simulation data can and can't tell), and before the first analysis
-`../../shared/analysis-catalog.md` (exact settings, which result file to use, how to read the numbers).
+**Manual protocol, read first:** part 2 of `../3doptix-workflow/SKILL.md` (safety rules, pose = front vertex, iteration limit),
+part 3 of `../3doptix-workflow/SKILL.md` (collision and front-face checks — the collision check in Step B
+follows its §K6), `../3doptix-workflow/references/ray-table.md` (what simulation data can and can't tell), and before the first analysis
+`../3doptix-workflow/references/analysis-workflow.md` (exact settings, which result file to use, how to read the numbers).
 
 ---
 
@@ -26,14 +27,14 @@ follows its §6), `../../shared/ray-table.md` (what simulation data can and can'
 
 | The system | Method |
 |---|---|
-| Straight imaging lens or lens group: catalog optics or paraxial lenses, axes along +Z, no mirrors, gratings, tilts or polarizers | **Built-in optimizer** — read `../../shared/imaging-systems.md` and follow its §3 |
+| Straight imaging lens or lens group: catalog optics or paraxial lenses, axes along +Z, no mirrors, gratings, tilts or polarizers | **Built-in optimizer** — read `../3doptix-workflow/references/optimization-workflow.md` and follow its §3 |
 | Anything else: folded paths, beam delivery, illumination, fibre coupling, tilt alignment | The manual protocol below: one variable at a time, with analytical checks and a simulation per step |
 
 The optimizer runs on the fast lens model and spends no GPU time, so one run can replace many manual iterations.
 It answers `UNSUPPORTED_SYSTEM` when the layout does not qualify; then use the manual protocol.
 
 With the built-in optimizer, **always compare with refocusing alone** before you recommend changed lenses, and show the
-user all three: now, refocused only, new lenses (`../../shared/imaging-systems.md` §3). The checklist and the phases below
+user all three: now, refocused only, new lenses (`../3doptix-workflow/references/optimization-workflow.md` §3). The checklist and the phases below
 belong to the manual protocol; the built-in optimizer doesn't need them.
 
 > **Why the manual protocol is strict:** it keeps the user informed, prevents wasted simulation runs on physically invalid configurations, and creates a clear record of what was tried.
@@ -57,7 +58,7 @@ Track phase transitions explicitly. Display this at the start of every optimizat
 
 The goal here is to agree on exactly what you're optimizing, what you're allowed to change, and what the hard limits are — before touching anything. This avoids wasted iterations.
 
-Ask related questions together, but don't overwhelm the user with a wall of text. Group by topic: first get the setup and system type, then FOMs, then variables, then constraints. Wait for each group's answers before moving to the next. **Skip what the user has already said**, and ask them to close the setup in the 3DOptix app (conventions §2).
+Ask related questions together, but don't overwhelm the user with a wall of text. Group by topic: first get the setup and system type, then FOMs, then variables, then constraints. Wait for each group's answers before moving to the next. **Skip what the user has already said**, and ask them to close the setup in the 3DOptix app (conventions §C2).
 
 ### 0.1 — Setup & System Type
 
@@ -164,7 +165,7 @@ From `3doptix_parts_get_detailed` surface data, compute the axial gap between ev
 
 `gap(A→B) = entry vertex of B − exit vertex of A`, with positions along the beam direction.
 
-- Correct the gap for curved, tilted and mounted parts as in `../../shared/placement-checks.md` §6.
+- Correct the gap for curved, tilted and mounted parts as in `../3doptix-workflow/SKILL.md` §K6.
 - Flag any gap ≤ collision floor immediately — before simulating.
 - If a collision already exists in the baseline: **STOP and report to the user.** Do not run the simulation on a physically invalid layout.
 - Keep this map active throughout the session and update it analytically after every proposed move.
@@ -184,8 +185,8 @@ A focus or pointing error that you are about to optimise is expected here and is
 - Name every run the active FOMs need, then ask, for example: *"Ready for the baseline? That is one ray trace, one spot analysis on the detector and one right after the source as the reference for flux. They use your simulation quota."* Wait for confirmation.
 - Set `visCount` of every active source to 1000 (`3doptix_light_source_configure`), so that the ray table gives the best estimate. Note the old value.
 - For flux, add a reference detector right after the source, facing the beam and larger than it.
-- Call `3doptix_simulation_run` → on completion, call `3doptix_simulation_analyze` (`raysUrl` and `mapsUrl` from that answer, conventions §12; `setupIdentifier`; `format: "json"`) to see the beam path and where rays are lost.
-- **RMS spot, centroid, divergence, encircled energy:** calculate them from the ray table (`../../shared/ray-table.md`) and mark them as estimates. They scatter by about 2 %, more for a spot with a wide halo, so don't count a change below 5 % as an improvement.
+- Call `3doptix_simulation_run` → on completion, call `3doptix_simulation_analyze` (`raysUrl` and `mapsUrl` from that answer, conventions §C12; `setupIdentifier`; `format: "json"`) to see the beam path and where rays are lost.
+- **RMS spot, centroid, divergence, encircled energy:** calculate them from the ray table (`../3doptix-workflow/references/ray-table.md`) and mark them as estimates. They scatter by about 2 %, more for a spot with a wide halo, so don't count a change below 5 % as an improvement.
 - **Flux, peak irradiance, uniformity:** run one `3doptix_analysis_run` preset on the detector. Agree it once in Phase 0 and use it in every iteration, so results stay comparable: `meta/name: "Spot (Incoherent Irradiance)"`, `meta/type: 1`, a fixed `meta/resolution`, and the same `meta/numRays` for every light source of type 8. For peak irradiance or the spot shape, choose the detector size and resolution so that one pixel is at most a fifth of the target spot. Read the total from the file `analysis_3`. Flux is its power divided by the power of the same analysis right after the source; that reference run is needed once.
 - Render or download each result before the next run: the same analysis run again overwrites its earlier files.
 
@@ -227,7 +228,7 @@ Run all four checks before any call that changes or runs something. Read calls a
 
 `gap(A→B) = proposed entry vertex of B − exit vertex of A`
 
-Moving a part's pose by Δ moves both its vertices by Δ. Correct the gap for curved, tilted and mounted parts as in `../../shared/placement-checks.md` §6.
+Moving a part's pose by Δ moves both its vertices by Δ. Correct the gap for curved, tilted and mounted parts as in `../3doptix-workflow/SKILL.md` §K6.
 If `gap ≤ collision floor` → **BLOCK**. Propose the nearest safe value. Ask for confirmation.
 
 **2. Bounds check** — is the new value within the allowed range from Phase 0?
@@ -247,7 +248,7 @@ If out of bounds → **BLOCK**. Propose the nearest valid value.
 | Flux through N surfaces | `T = Π(1 − loss_i)` — loss per surface: AR coating ~0.5 %, uncoated ~4 %, metal mirror 5–15 % |
 | Rayleigh range | `z_R = π w₀² / λ` |
 
-Check the source type before you choose a formula: a "laser" may be set up as a `PLANE_WAVE`, which is uniform, not Gaussian. For a focused beam also give the Airy radius (`../../shared/ray-table.md`): once the ray estimate is below it, moving parts makes the real spot hardly any smaller.
+Check the source type before you choose a formula: a "laser" may be set up as a `PLANE_WAVE`, which is uniform, not Gaussian. For a focused beam also give the Airy radius (`../3doptix-workflow/references/ray-table.md`): once the ray estimate is below it, moving parts makes the real spot hardly any smaller.
 
 A flux from this table is a rough estimate, so it can only be a warning. The flux floor counts as broken when a **measured** flux is below it.
 
@@ -283,7 +284,7 @@ Record immediately:
 
 ### Step E — Visual Check in the Widget
 
-The widget updates itself — do not regenerate the URL. Read the new pose back with `3doptix_parts_get_detailed` and compare it with the value from Step C. Point the user to the already-shared widget as well, so they can stop you if something looks wrong; you don't have to wait for an answer. This catches obvious errors (component in wrong place, wrong axis) without spending a simulation run. For a rotated part, also run the front-face check (`../../shared/placement-checks.md` §3).
+The widget updates itself — do not regenerate the URL. Read the new pose back with `3doptix_parts_get_detailed` and compare it with the value from Step C. Point the user to the already-shared widget as well, so they can stop you if something looks wrong; you don't have to wait for an answer. This catches obvious errors (component in wrong place, wrong axis) without spending a simulation run. For a rotated part, also run the front-face check (`../3doptix-workflow/SKILL.md` §K3).
 
 ### Step F — Run Simulation
 

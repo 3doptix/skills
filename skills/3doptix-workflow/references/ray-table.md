@@ -4,7 +4,7 @@
 
 `3doptix_simulation_analyze` returns per-surface ray data (hit positions, directions, amplitudes) in its JSON
 report, so there is no need to download the result files. It takes their two links from the
-`3doptix_simulation_run` answer (conventions §12). **It is a capped sample, not every traced ray.** The
+`3doptix_simulation_run` answer (conventions §C12). **It is a capped sample, not every traced ray.** The
 number of rays traced is the source's `visCount` (1–1000), and the table keeps at most `maxDisplayRays` of them
 (`3doptix_setup_settings_update`, up to 20,000).
 
@@ -38,7 +38,7 @@ Also capture the `detectorPerformance` block: `raysReachingDetector`, `primaryRa
 - The block describes **one** detector. In a setup with several, name the one you want with
   `options/detectorSurfaceIds: ["<front surface id>"]`.
 - Hits are listed for both faces of a detector, so they don't prove that it faces the beam. Check the facing
-  (conventions §4.3).
+  (conventions §C4.3).
 - **Ray count is not power.** `collectionEfficiency` and `hitCount` count rays, whatever they carry. For relative
   power compare the sums of `amplitude²` on two detectors; for a value to report, use an analysis.
 - `hitPositions` are world coordinates, and `beamFootprint` is the world x-range by y-range. For a surface that
