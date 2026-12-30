@@ -9,9 +9,9 @@ Goal: a **working prototype** of the system the user described — not a final o
 Make clear engineering calls yourself; stop only at the gates below or when a decision is
 genuinely the user's.
 
-Paths count from this skill's folder, also in its reference files. `../../shared/` is the plugin's shared folder; the files
-there name each other by file name only. If a shared file doesn't exist, stop before you build, change or run anything. Tell
-the user that the plugin is incomplete, and to install the whole plugin or to copy its `shared` folder next to `skills`.
+Paths count from this skill's folder, also in reference files and shared files. `../../shared/` is the plugin's shared folder. If
+a shared file doesn't exist, stop before you build, change or run anything. Tell the user that the plugin is incomplete, and
+to install the whole plugin or to copy its `shared` folder next to `skills`.
 
 **Read first:** `../../shared/conventions.md` (safety rules, pose = front vertex, axis height y = 100 mm, facing
 rule and fold table, ID traps). It applies to every step here.
