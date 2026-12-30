@@ -8,8 +8,12 @@ description: "Core guide for the 3DOptix MCP optical design platform. Use for ge
 3DOptix is a cloud optical design and GPU ray-tracing platform. Its MCP server builds setups, places
 optics, sources and detectors, runs simulations and renders analyses.
 
+Paths count from this skill's folder, also in its reference files. `../../shared/` is the plugin's shared folder; the files
+there name each other by file name only. If a shared file doesn't exist, stop before you build, change or run anything. Tell
+the user that the plugin is incomplete, and to install the whole plugin or to copy its `shared` folder next to `skills`.
+
 **Before any MCP call that creates, moves, configures or simulates anything, read
-`references/conventions.md`.** It holds the safety rules, the pose and fold conventions, and the
+`../../shared/conventions.md`.** It holds the safety rules, the pose and fold conventions, and the
 identifier traps that every task depends on.
 
 ---
@@ -26,7 +30,7 @@ identifier traps that every task depends on.
 | Connect, sign in, fix an auth error | `3doptix-connect` |
 
 If one of those skills is available, load it and follow it. If it is not (some clients install
-skills individually), carry on with this guide and its references — they cover the shared rules.
+skills individually), carry on with this guide and the files in `../../shared/`.
 
 Requests often span skills ("import my Zemax file and show me the spot diagram"): finish one stage,
 then switch. Never skip a stage's approval gates because a later stage was also requested.
@@ -74,12 +78,12 @@ Add a found part with `3doptix_setup_add_optics(componentNumberId = number_id)` 
 
 ## 4. Custom catalog components
 
-Only when no catalog part is close enough. **Read `references/custom-catalog-components.md` before
+Only when no catalog part is close enough. **Read `../../shared/custom-catalog-components.md` before
 any `3doptix_lens_create`, `3doptix_mirror_create`, `3doptix_grating_create`,
 `3doptix_aperture_create` or `3doptix_multiplet_create` call.** It holds the radius sub-routine
 (index → radii → EFL check → manufacturability), variant rules, mirror coatings and the
 `optics_update` auto-clone behaviour. For source choices and the calculation tools, read
-`references/sources.md`.
+`../../shared/sources.md`.
 
 ---
 
@@ -110,7 +114,7 @@ Use the optomechanics tools, not the optics search tools:
 Afterwards move the **mount**; the optic follows. Change the height with
 `3doptix_optomechanics_configure(post_height)`, never with pose y. Cage rods and positions use the same tool.
 Move several parts at once with `3doptix_parts_set_poses`. Lenses of an imaging system can't stay in a mount
-(`references/imaging-systems.md` §2).
+(`../../shared/imaging-systems.md` §2).
 
 ---
 

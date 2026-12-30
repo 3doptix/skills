@@ -9,10 +9,14 @@ Simulations and analyses consume the user's quota. **Never call `3doptix_simulat
 `3doptix_analysis_run` without explicit confirmation** (conventions §1), and never run an analysis the user did not
 choose or approve in a plan.
 
-**Read first:** `references/conventions.md`. Before offering or running any analysis, read
-`references/analysis-catalog.md`. For ray data, beam sizes, RMS radius or CSV export, read
-`references/ray-table.md`. For PSF, MTF, wavefront, distortion or field curvature of an imaging lens, read
-`references/imaging-systems.md` and use its flow instead of the source and detector checks in §1 and all of §2–§5.
+Paths count from this skill's folder, also in its reference files. `../../shared/` is the plugin's shared folder; the files
+there name each other by file name only. If a shared file doesn't exist, stop before you build, change or run anything. Tell
+the user that the plugin is incomplete, and to install the whole plugin or to copy its `shared` folder next to `skills`.
+
+**Read first:** `../../shared/conventions.md`. Before offering or running any analysis, read
+`../../shared/analysis-catalog.md`. For ray data, beam sizes, RMS radius or CSV export, read
+`../../shared/ray-table.md`. For PSF, MTF, wavefront, distortion or field curvature of an imaging lens, read
+`../../shared/imaging-systems.md` and use its flow instead of the source and detector checks in §1 and all of §2–§5.
 Those analyses need no light source, no detector, no ray trace and no GPU time, and the user's request for one is
 the go-ahead.
 
@@ -21,7 +25,7 @@ the go-ahead.
 ## 1. Check the setup is ready
 
 1. Resolve the setup (`3doptix_setup_get` with the exact name; `3doptix_setup_list` with `limit: 200` if that fails); share the widget URL if not yet shared.
-2. Run the pre-simulation audit (`references/placement-checks.md` §8): at least one **active** source,
+2. Run the pre-simulation audit (`../../shared/placement-checks.md` §8): at least one **active** source,
    the expected detectors, no duplicates.
 3. If an existing, still-current simulation already answers the question (which surface loses rays, where the
    beam goes, a rough beam size), answer from the ray table — do not re-simulate.
@@ -57,7 +61,7 @@ calculated.
 
 ## 4. Offer analyses
 
-Apply the applicability rules in `references/analysis-catalog.md` (design type, maturity, source
+Apply the applicability rules in `../../shared/analysis-catalog.md` (design type, maturity, source
 coherence, ray count, collection) and present **only** the analyses that pass, in the numbered offer
 format from that reference. Wait for the user to choose.
 
@@ -73,7 +77,7 @@ shape of the spot need `3doptix_analysis_run`.
 3. `3doptix_analysis_run` — it configures the analysis **and** runs the simulation in one call.
    Use the exact `meta.name` strings and presets in the reference; call
    `3doptix_get_tool_guide("analysis_run")` when unsure.
-4. Pick the right result file: one run returns several (`references/analysis-catalog.md`, "Reading the Numbers").
+4. Pick the right result file: one run returns several (`../../shared/analysis-catalog.md`, "Reading the Numbers").
    Render: `3doptix_analysis_render(analysisUrl, mapsUrl, mode: "image", displayType: "FALSE_COLOR")`
    and present the image. `mode: "zip"` when the user wants plain image + overlay + metadata.
 5. Annotate as the reference's presentation table says. Read "Reading the Numbers" there first: it says which number

@@ -9,7 +9,11 @@ Goal: a **working prototype** of the system the user described — not a final o
 Make clear engineering calls yourself; stop only at the gates below or when a decision is
 genuinely the user's.
 
-**Read first:** `references/conventions.md` (safety rules, pose = front vertex, axis height y = 100 mm, facing
+Paths count from this skill's folder, also in its reference files. `../../shared/` is the plugin's shared folder; the files
+there name each other by file name only. If a shared file doesn't exist, stop before you build, change or run anything. Tell
+the user that the plugin is incomplete, and to install the whole plugin or to copy its `shared` folder next to `skills`.
+
+**Read first:** `../../shared/conventions.md` (safety rules, pose = front vertex, axis height y = 100 mm, facing
 rule and fold table, ID traps). It applies to every step here.
 
 ---
@@ -62,7 +66,7 @@ would you rather describe the system yourself?"*
 If the request has enough information, summarise it in 2–3 sentences and continue. Otherwise ask a
 short numbered list of only what you need (purpose, wavelength, scale, key spec).
 
-For a beam expander, a collimator, a fibre or any other diverging source, read `references/sources.md` §4–§6 now:
+For a beam expander, a collimator, a fibre or any other diverging source, read `../../shared/sources.md` §4–§6 now:
 it has the collimation and Gaussian-beam relations and the calculation tools.
 
 Then run the **feasibility checks** before searching for any part. Never resolve a contradiction
@@ -93,7 +97,7 @@ silently.
    the centre only, so say that before building. The outer points come from the built system, which costs no quota.
 
 If a step fails, tell the user with the numbers before building, and offer options. After building, define the
-imaging system and read spot and MTF from it (`references/imaging-systems.md`); the wavefront is for information. The
+imaging system and read spot and MTF from it (`../../shared/imaging-systems.md`); the wavefront is for information. The
 design passes when all three hold at every field point:
 
 - twice the RMS spot radius is within the required spot. Use the value for all wavelengths, `metrics.rms_spot` of
@@ -101,7 +105,7 @@ design passes when all three hold at every field point:
 - the Airy diameter is within the required spot. With the tool's `fno_working` it is `2.44·λ·fno_working`, because
   that number already contains `(1 + |m|)`;
 - the MTF is high enough at the frequency of the detail, `1 / (2 × required spot)`. With the spot in mm this gives
-  lp/mm. Aim for 0.3 or more unless the user has a value (how to read it: `references/imaging-systems.md` §2).
+  lp/mm. Aim for 0.3 or more unless the user has a value (how to read it: `../../shared/imaging-systems.md` §2).
 
 Say so when a margin is below 10 %.
 
@@ -111,11 +115,11 @@ two. If the area doesn't fit, propose an object distance that is larger by about
 Recalculate the required spot with the real magnification.
 
 **If the outer field points fail:**
-1. Refocus with the image distance only (`references/imaging-systems.md` §3, "Refocus first"). It balances all field
+1. Refocus with the image distance only (`../../shared/imaging-systems.md` §3, "Refocus first"). It balances all field
    points, so check the centre again.
 2. If the spot fails and the Airy diameter still has room, close the stop further, up to the largest F-number, and
    refocus once more. Tell the user how thin the remaining margin is.
-3. For a field of about 4° or more, turn the lens and add a front diaphragm (`references/imaging-systems.md` §2,
+3. For a field of about 4° or more, turn the lens and add a front diaphragm (`../../shared/imaging-systems.md` §2,
    "Sharper corners"). That turns a part and adds one: ask first, unless the approved plan names it.
 4. Still failing: the lens type is the limit. Tell the user which points fail and by how much, and offer a coarser
    detail, a smaller area, or a design with several lenses.
@@ -148,15 +152,15 @@ Work in optical-path order, one element at a time:
 
 1. **Choose the part.** Search the catalog first (type-specific `3doptix_search_*`; see the
    `3doptix-catalog-and-mounts` skill §3 if available). Prefer catalog parts. If none is close enough, create
-   one — **read `references/custom-catalog-components.md` first**; never eyeball radii. For a first-order layout
+   one — **read `../../shared/custom-catalog-components.md` first**; never eyeball radii. For a first-order layout
    an ideal lens is enough: `3doptix_paraxial_lens_create(diameter, efl)`.
    When a focal-length filter returns nothing, search by subtype or by part number, e.g. `query: "AC254-050"`.
    A catalog focal length holds near its reference wavelength (often 588 nm). For UV or IR, take the index with
    `3doptix_calculate_refractive_index` and recompute it from the radii. Before you set the distances between lenses, read "BFL and detector position" in
-   `references/custom-catalog-components.md`, and place lenses by back focal length.
+   `../../shared/custom-catalog-components.md`, and place lenses by back focal length.
 2. **Add it** with `3doptix_setup_add_optics(componentNumberId = number_id, pose)`. The pose is the
    **front vertex** — compute axial positions from front/back vertices, not centres.
-3. **Check it** with `references/placement-checks.md`: classify (§1), then the matching checklist,
+3. **Check it** with `../../shared/placement-checks.md`: classify (§1), then the matching checklist,
    the front-face check for any part in a rotated arm (§3), and the collision check (§6).
 4. State any approximation (what you chose, the target, the key difference) and continue.
 
@@ -167,13 +171,13 @@ parts on large setups. Don't regenerate the widget URL after each part.
 
 | Needed | Do |
 |---|---|
-| Lens analyses of an imaging lens only (spot, MTF, wavefront, distortion) | Define the imaging system now (`references/imaging-systems.md` §2). It creates the image detector itself and needs no light source. Skip Steps 5 to 7 |
+| Lens analyses of an imaging lens only (spot, MTF, wavefront, distortion) | Define the imaging system now (`../../shared/imaging-systems.md` §2). It creates the image detector itself and needs no light source. Skip Steps 5 to 7 |
 | A ray trace only | Steps 5 to 7 |
 | Both | Define the imaging system now, then call `3doptix_parts_list` again. In Step 6, use its image detector instead of placing a second one in the same plane |
 
 ## Step 5 — Place light source(s)
 
-Choose and configure the source with `references/sources.md` (source types, LEDs and
+Choose and configure the source with `../../shared/sources.md` (source types, LEDs and
 screens, aiming, collimating diverging sources). `3doptix_parts_list` first — reuse an existing source
 with `light_source_configure` rather than duplicating. Ask only for parameters you cannot
 reasonably assume.
@@ -202,13 +206,13 @@ matters. Say which numbers were simulated and which were calculated. Flag design
 iteration. With lens analyses only, show one row per field point instead: value, limit, pass or fail.
 
 Then hand over to analysis: offer only the analyses that apply (the `3doptix-analysis` skill decides
-which, and how to run them; without that skill read `references/analysis-catalog.md`). **Never run
+which, and how to run them; without that skill read `../../shared/analysis-catalog.md`). **Never run
 `3doptix_analysis_run` unless the user chose it or approved it in a plan.**
 If the beam misses the detector, or collection is far below what the design predicts, diagnose geometry first
 (the `3doptix-edit-and-troubleshoot` skill has the troubleshooting tree) rather than offering analyses.
 
 For an imaging lens, PSF, MTF, wavefront, distortion and lens optimisation come from the imaging-system tools:
-`references/imaging-systems.md`. If the user wants to keep improving a metric, switch to `3doptix-optimize`.
+`../../shared/imaging-systems.md`. If the user wants to keep improving a metric, switch to `3doptix-optimize`.
 
 ---
 

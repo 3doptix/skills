@@ -8,7 +8,8 @@ teach the agent how to use it well. Install it once and your agent can build opt
 place lenses and detectors, run GPU ray-trace simulations and advanced optical analysis, and optimise lenses.
 
 Skills here follow the [Agent Skills](https://agentskills.io) open standard, so they work in
-Claude Code, Codex, Cursor and other compliant clients.
+Claude Code, Codex, Cursor and other compliant clients. Install the whole plugin: a single skill folder is not enough, because
+the skills share reference files.
 
 ---
 
@@ -88,6 +89,9 @@ troubleshooting: [`skills/3doptix-connect/SKILL.md`](skills/3doptix-connect/SKIL
 **Upgrading from 1.0.0:** `3doptix-setup` is now `3doptix-connect`, and `3doptix-workflow` is now
 `3doptix-catalog-and-mounts`, with its design, analysis, optimisation and import parts moved to skills of their own.
 The plugin replaces them for you. If you copied the skills by hand, delete those two old folders.
+
+**Copying by hand:** delete the old `3doptix-*` skill folders first, then copy the folders in `skills/` and the `shared` folder.
+Keep the layout, with `shared` next to `skills`. For example, `~/.claude/skills/` needs `~/.claude/shared/`.
 
 The `3doptix` MCP server provides tools for setups, parts, the optics and optomechanics catalogs,
 simulation, analysis and rendering. For more example requests, see the

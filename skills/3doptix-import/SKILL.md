@@ -5,8 +5,12 @@ description: "Bring existing designs and files into 3DOptix: convert Zemax .zmx 
 
 # 3DOptix — Import Files & Start from Templates
 
+Paths count from this skill's folder, also in its reference files. `../../shared/` is the plugin's shared folder; the files
+there name each other by file name only. If a shared file doesn't exist, stop before you build, change or run anything. Tell
+the user that the plugin is incomplete, and to install the whole plugin or to copy its `shared` folder next to `skills`.
+
 MCP agents cannot receive files directly. Every file goes through a one-time browser upload page,
-then a conversion tool. **Read `references/conventions.md`** before changing anything in the
+then a conversion tool. **Read `../../shared/conventions.md`** before changing anything in the
 resulting setup.
 
 ---
@@ -65,7 +69,7 @@ request_file_upload(contentType: "application/octet-stream", category: "seq_zmx"
 - The new setup is in mm. It is not listed publicly, but anyone who has its link can view it (conventions §7).
 - The converter creates the optics and the file's **imaging system** (stop, fields, wavelengths, object and image
   distance). It removes the file's own light source and detector, so lens analyses and the optimizer work at
-  once (`references/imaging-systems.md`), while `3doptix_simulation_run` needs a source first.
+  once (`../../shared/imaging-systems.md`), while `3doptix_simulation_run` needs a source first.
 - `imaging_system.created: false` comes with `reasons`. Report them and, if it makes sense, define the system
   with `3doptix_imaging_system_create`.
 - The import covers geometry, glasses and the imaging system. **Set the coatings afterwards** when transmission or
@@ -156,7 +160,7 @@ request_file_upload(contentType: "image/png", category: "screen_image", setupId)
 - `setupId` is **required** for `screen_image` — it decides where the image is stored.
 - The completed status's metadata includes the image width and height; pass them as
   `screenTransmittanceWidth/Height` or `screenPhaseWidth/Height` (they set the pixel grid).
-- Source parameters (size, emission model, RGB wavelengths) are in `references/sources.md` §3.
+- Source parameters (size, emission model, RGB wavelengths) are in `../../shared/sources.md` §3.
 
 ---
 
@@ -184,8 +188,8 @@ experiment. `3doptix_get_tool_guide("setup_create_from_template")` has details.
    drawing or assumed. Show it to the user before creating parts.
 2. Find each glass with `3doptix_material_search_by_name`. State any substitute.
 3. Create single lenses with `3doptix_lens_create` and cemented groups with `3doptix_multiplet_create`. Read the sign
-   rule in `references/custom-catalog-components.md` first: papers and patents use the same one, with a positive
+   rule in `../../shared/custom-catalog-components.md` first: papers and patents use the same one, with a positive
    radius when the centre of curvature is on the image side.
 4. Place each element by its front vertex, from the running sum of the thicknesses.
-5. Define an imaging system (`references/imaging-systems.md`) and compare focal length, F-number and track with the
+5. Define an imaging system (`../../shared/imaging-systems.md`) and compare focal length, F-number and track with the
    published values.

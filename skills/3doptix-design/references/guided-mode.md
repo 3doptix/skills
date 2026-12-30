@@ -55,7 +55,7 @@ check passes, otherwise a doublet. For a very far object ask for the angle of vi
 the area, and skip the question about the smallest detail.
 
 Spot and MTF charts are not a picture of the object. When the user wants to see the picture on the sensor, add a
-screen source with their image at the object (`references/sources.md` §3) and list that analysis under "Runs".
+screen source with their image at the object (`../../shared/sources.md` §3) and list that analysis under "Runs".
 
 With all recommended values: |m| = 0.33, f ≈ 50 mm, required spot 33 µm, F-number at most 15 (set by 656 nm), so start
 at F/14. A single lens would blur about 37 µm through colour, so the answer is a doublet of f = 50 mm with
@@ -63,7 +63,7 @@ at F/14. A single lens would blur about 37 µm through colour, so the answer is 
 points after one refocus. Check any other lens, and calculate again for other choices.
 
 One stock doublet resolves a detail of 100 µm for nearly every choice in this table, but 50 µm only for a few and 20 µm
-for none. With 50 µm, expect to need the turned lens with a front diaphragm (`references/imaging-systems.md` §2,
+for none. With 50 µm, expect to need the turned lens with a front diaphragm (`../../shared/imaging-systems.md` §2,
 "Sharper corners"), and even that may fail. Say so **before** building, and offer a coarser detail, a smaller area or a
 design with several lenses.
 
@@ -78,7 +78,7 @@ design with several lenses.
 
 Check against: magnification `M = −f₂/f₁`, lens spacing `f₁ + f₂`, output diameter `|M| × input`. M is negative
 when the beam has a focus between the lenses. Use a negative first lens unless the user needs that focus. Its focal
-lengths and how to find the pair are in `references/sources.md` §6.
+lengths and how to find the pair are in `../../shared/sources.md` §6.
 
 ### Illumination
 
@@ -90,7 +90,7 @@ lengths and how to find the pair are in `references/sources.md` §6.
 | What matters most? | **even light** · as much light as possible on the target |
 
 Check against: a bare Lambertian source puts `sin²θ` of its power inside the half-angle θ. No design can put more
-light on the target than the source emits. Set up the LED as in `references/sources.md` §1.
+light on the target than the source emits. Set up the LED as in `../../shared/sources.md` §1.
 
 ### Spectrometer
 
