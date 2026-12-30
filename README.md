@@ -28,6 +28,22 @@ codex plugin marketplace add 3doptix/skills
 codex plugin add 3doptix@3doptix
 ```
 
+### Claude on the web and in the desktop app
+
+1. Go to **Customize → Plugins**, select **Add → Add marketplace** and enter `3doptix/skills`.
+2. Select the 3DOptix plugin, then **Add**.
+3. Open the plugin and connect 3DOptix under **Connectors**. On Team and Enterprise plans, an owner adds the connector
+   for the organization first.
+
+### Updating
+
+- **Claude Code**: run `claude plugin marketplace update 3doptix`, then `claude plugin update 3doptix@3doptix`, and
+  restart. To get updates automatically, run `/plugin`, open **Marketplaces**, select **3doptix** and turn on
+  auto-update.
+- **Codex**: run `codex plugin marketplace upgrade 3doptix`, then start a new session.
+- **Claude on the web and in the desktop app**: select **Check for updates** for the 3doptix marketplace, or turn on
+  **Sync automatically**.
+
 ### Just the MCP server
 
 If you only want the tools and not the workflow guidance, the server is listed in the
@@ -47,6 +63,7 @@ Authentication is OAuth 2.0 with dynamic client registration. **There is no API 
 
 - **Claude Code** — run `/mcp`, select **3doptix**, sign in via the browser.
 - **Codex** — run `codex mcp login 3doptix`.
+- **Claude on the web and in the desktop app** — open the plugin under **Customize → Plugins** and connect 3DOptix there.
 - **Claude or ChatGPT, web or desktop app, without the plugin** — add `https://mcp.3doptix.com` as a custom server.
   The steps are in the [connect skill](skills/3doptix-connect/SKILL.md#connect).
 

@@ -15,7 +15,9 @@ The server is declared by the plugin, so it appears automatically after install.
 
 - **Claude Code** — run `/mcp`, select **3doptix**, and complete the browser sign-in.
 - **Codex** — run `codex mcp login 3doptix`.
-- **Claude on the web or desktop, without the plugin** — Settings → Connectors → *Add custom connector*, enter
+- **Claude on the web or desktop, with the plugin** — Customize → Plugins, open the 3DOptix plugin and connect 3DOptix
+  under *Connectors*.
+- **Claude on the web or desktop, without the plugin** — Customize → Connectors → *Add custom connector*, enter
   `https://mcp.3doptix.com`, then choose *Connect*. On a team plan an organisation owner adds it first.
 - **ChatGPT on the web, without the plugin** — open https://chatgpt.com/plugins, select the plus button, then
   *Add custom MCP server*. Enter `https://mcp.3doptix.com`, accept the notice and select *Create as a plugin*. Then
