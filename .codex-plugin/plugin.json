@@ -1,6 +1,6 @@
 {
   "name": "3doptix",
-  "version": "1.1.3",
+  "version": "1.1.4",
   "description": "Optical design and simulation powered by the 3DOptix platform. Bundles the 3DOptix MCP server with skills for designing new setups, editing and debugging existing ones, ray-trace simulation and analysis, optimisation, and importing Zemax, CODE V and CAD files.",
   "author": {
     "name": "3DOptix",
@@ -36,8 +36,6 @@
     "privacyPolicyURL": "https://www.3doptix.com/privacy-policy",
     "termsOfServiceURL": "https://www.3doptix.com/term-conditions-of-use/",
     "brandColor": "#2E3333",
-    "composerIcon": "./assets/icon-512.png",
-    "logo": "./assets/icon-512.png",
     "defaultPrompt": [
       "Build a 2-lens beam expander in 3DOptix and check the output collimation.",
       "Import my Zemax file into 3DOptix and run a spot diagram."
