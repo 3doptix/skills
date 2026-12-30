@@ -59,7 +59,7 @@ screen source with their image at the object (`../../shared/sources.md` §3) and
 
 With all recommended values: |m| = 0.33, f ≈ 50 mm, required spot 33 µm, F-number at most 15 (set by 656 nm), so start
 at F/14. A single lens would blur about 37 µm through colour, so the answer is a doublet of f = 50 mm with
-`stop.radius: 1.8`. The doublets tried with these values (`edm_32-323`, `thr_ac254-050-a`) pass at all three field
+`stop: { radius: 1.8 }`. The doublets tried with these values (`edm_32-323`, `thr_ac254-050-a`) pass at all three field
 points after one refocus. Check any other lens, and calculate again for other choices.
 
 One stock doublet resolves a detail of 100 µm for nearly every choice in this table, but 50 µm only for a few and 20 µm

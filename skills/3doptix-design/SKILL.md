@@ -22,16 +22,14 @@ rule and fold table, ID traps). It applies to every step here.
 
 Show this when the design starts, and mark the current step at each transition:
 
-```
-[ ] Step 1 — Understand the system
-[ ] Step 2 — Propose optical layout          ← approval gate
-[ ] Step 3 — Create setup + name + widget link
-[ ] Step 4 — Build each optical element
-[ ] Step 5 — Place light source(s)
-[ ] Step 6 — Place detector(s)
-[ ] Step 7 — Run ray trace                   ← approval gate
-[ ] Step 8 — Present results
-```
+- [ ] Step 1 — Understand the system
+- [ ] Step 2 — Propose optical layout (**approval gate**)
+- [ ] Step 3 — Create setup + name + widget link
+- [ ] Step 4 — Build each optical element
+- [ ] Step 5 — Place light source(s)
+- [ ] Step 6 — Place detector(s)
+- [ ] Step 7 — Run ray trace (**approval gate**)
+- [ ] Step 8 — Present results
 
 ## Gates
 
@@ -89,7 +87,7 @@ silently.
 3. **Required spot diameter** on the sensor: smallest object detail × |m|. It must be at least 2 pixels.
 4. **Diffraction:** the Airy diameter `2.44·λ·N·(1 + |m|)` must not exceed the required spot. Take the longest
    wavelength in use. This sets the largest F-number N. Start at about 90 % of it with
-   `stop.radius = f / (2·N)`: with a stock lens the outer field points need a small opening more often than not. Open it
+   a `radius` in `stop` of `f / (2·N)`: with a stock lens the outer field points need a small opening more often than not. Open it
    only when the user needs more light, and check all field points again.
 5. **Colour, for a singlet in white light:** blur ≈ `s'² / (f·V) / (2·N·(1 + |m|))`, with V ≈ 64 for N-BK7. If it
    exceeds the required spot, use an achromat.
@@ -100,7 +98,7 @@ If a step fails, tell the user with the numbers before building, and offer optio
 imaging system and read spot and MTF from it (`../../shared/imaging-systems.md`); the wavefront is for information. The
 design passes when all three hold at every field point:
 
-- twice the RMS spot radius is within the required spot. Use the value for all wavelengths, `metrics.rms_spot` of
+- twice the RMS spot radius is within the required spot. Use the value for all wavelengths, `metrics/rms_spot` of
   `3doptix_imaging_system_prescription` (a radius in mm);
 - the Airy diameter is within the required spot. With the tool's `fno_working` it is `2.44·λ·fno_working`, because
   that number already contains `(1 + |m|)`;
@@ -109,7 +107,7 @@ design passes when all three hold at every field point:
 
 Say so when a margin is below 10 %.
 
-**Check that the object area fits:** the absolute value of `metrics.magnification` (it is negative for an inverted image)
+**Check that the object area fits:** the absolute value of `metrics/magnification` (it is negative for an inverted image)
 × object width and height must be within the sensor. A stock lens is rarely exactly f, so it can be off by a percent or
 two. If the area doesn't fit, propose an object distance that is larger by about the same percentage, then refocus.
 Recalculate the required spot with the real magnification.
@@ -155,8 +153,8 @@ Work in optical-path order, one element at a time:
    one — **read `../../shared/custom-catalog-components.md` first**; never eyeball radii. For a first-order layout
    an ideal lens is enough: `3doptix_paraxial_lens_create(diameter, efl)`.
    When a focal-length filter returns nothing, search by subtype or by part number, e.g. `query: "AC254-050"`.
-   A catalog focal length holds near its reference wavelength (often 588 nm). For UV or IR, take the index with
-   `3doptix_calculate_refractive_index` and recompute it from the radii. Before you set the distances between lenses, read "BFL and detector position" in
+   A catalog focal length holds near its reference wavelength (often 588 nm). For any other wavelength, take the index with
+   `3doptix_calculate_refractive_index` and recompute the focal length from the radii. Before you set the distances between lenses, read "BFL and detector position" in
    `../../shared/custom-catalog-components.md`, and place lenses by back focal length.
 2. **Add it** with `3doptix_setup_add_optics(componentNumberId = number_id, pose)`. The pose is the
    **front vertex** — compute axial positions from front/back vertices, not centres.
