@@ -36,7 +36,7 @@ Also capture the `detectorPerformance` block: `raysReachingDetector`, `primaryRa
 
 - **Always pass `setupIdentifier`** to `3doptix_simulation_analyze`. Without it no detector metrics are returned.
 - The block describes **one** detector. In a setup with several, name the one you want with
-  `options.detectorSurfaceIds: ["<front surface id>"]`.
+  `options/detectorSurfaceIds: ["<front surface id>"]`.
 - Hits are listed for both faces of a detector, so they don't prove that it faces the beam. Check the facing
   (conventions §4.3).
 - **Ray count is not power.** `collectionEfficiency` and `hitCount` count rays, whatever they carry. For relative
@@ -50,37 +50,17 @@ Also capture the `detectorPerformance` block: `raysReachingDetector`, `primaryRa
 
 Maintain one object per session — `SESSION_RAY_TABLE` — with the following shape:
 
-```
-SESSION_RAY_TABLE = {
-  setupName: string,
-  simulationTimestamp: string,
-  totalRays: number,
-  wavelengths: number[],
-  surfaces: [
-    {
-      surfaceId: string,
-      surfaceName: string,
-      partLabel: string,
-      hitCount: number,
-      hitPositions: [[x,y,z], ...],
-      directions: [[dx,dy,dz], ...],
-      amplitudes: [a1, a2, ...],
-      beamFootprint: {width, height},
-      positionRange: {x:[min,max], y:[min,max], z:[min,max]},
-      averageAmplitude: number,
-      maxAmplitude: number,
-    },
-    ...
-  ],
-  detector: {
-    surfaceId: string,
-    raysReachingDetector: number,
-    primaryRaysEmitted: number,
-    collectionEfficiency: number,
-    beamFootprint: {width, height},
-  }
-}
-```
+- `setupName`, `simulationTimestamp` (text), `totalRays` (number), `wavelengths` (list of numbers)
+- `surfaces`: a list with one entry per surface
+  - `surfaceId`, `surfaceName`, `partLabel` (text), `hitCount` (number)
+  - `hitPositions`: a list of `[x, y, z]`
+  - `directions`: a list of `[dx, dy, dz]`
+  - `amplitudes`: a list of numbers
+  - `beamFootprint`: `width` and `height`
+  - `positionRange`: `[min, max]` for each of `x`, `y` and `z`
+  - `averageAmplitude`, `maxAmplitude` (numbers)
+- `detector`: `surfaceId` (text), `raysReachingDetector`, `primaryRaysEmitted`, `collectionEfficiency` (numbers), `beamFootprint`
+  with `width` and `height`
 
 **Surface name resolution:** Cross-reference each `surfaceId` against the known part layout (from `3doptix_parts_list` + `3doptix_parts_get_detailed`) to populate `surfaceName` and `partLabel`. Rays that hit nothing are not listed.
 
@@ -105,11 +85,11 @@ Use `SESSION_RAY_TABLE` directly to answer these requests without additional too
 
 | User Request | Derived From |
 |---|---|
-| "What is the beam size on the detector?" | `detector.beamFootprint`, as an estimate (in-plane axes for a rotated detector) |
-| "Show me beam size at each surface" | `surfaces[*].beamFootprint` |
-| "How many rays reached the detector?" | `detector.raysReachingDetector` |
-| "What is the collection efficiency?" | `detector.collectionEfficiency`, a share of rays, not of power |
-| "Show the ray table as a file" | Serialize `SESSION_RAY_TABLE.surfaces` to CSV (see Exporting to CSV below) |
+| "What is the beam size on the detector?" | `detector/beamFootprint`, as an estimate (in-plane axes for a rotated detector) |
+| "Show me beam size at each surface" | `beamFootprint` of each entry in `surfaces` |
+| "How many rays reached the detector?" | `detector/raysReachingDetector` |
+| "What is the collection efficiency?" | `detector/collectionEfficiency`, a share of rays, not of power |
+| "Show the ray table as a file" | Serialize the `surfaces` list of `SESSION_RAY_TABLE` to CSV (see Exporting to CSV below) |
 | "What is the RMS beam radius?" | Estimate from `hitPositions` of the detector (see RMS Calculation below) |
 | "Show amplitude distribution" | Use `amplitudes` array of detector surface |
 | "What is the centroid position?" | Mean of `hitPositions` along the two in-plane axes, as an estimate |
@@ -122,16 +102,14 @@ Use `SESSION_RAY_TABLE` directly to answer these requests without additional too
 
 When the user asks for a ray table file, serialize `SESSION_RAY_TABLE` to CSV with columns:
 
-```
-surface_id, surface_hit_index, surface_name, part_label,
-hit_x_mm, hit_y_mm, hit_z_mm,
-dir_x, dir_y, dir_z,
-amplitude
-```
+- `surface_id`, `surface_hit_index`, `surface_name`, `part_label`
+- `hit_x_mm`, `hit_y_mm`, `hit_z_mm`
+- `dir_x`, `dir_y`, `dir_z`
+- `amplitude`
 
 One row per hit. `surface_hit_index` counts the hits of one surface, starting at 1. The report does not identify rays, so the same number on two surfaces is not the same ray: don't add a ray ID, and say this when you hand over the file. Write it as `ray_table_<setupName>.csv` wherever the client keeps user-facing files (the working directory in a coding agent, the outputs area in a chat client) and tell the user where it is. If you can't write files, give the CSV as text in a code block; for a long table show the first 50 rows and say how many there are. State in the reply how many rays the sample holds.
 
-The JSON report's `opticalProperties.refractiveIndices` lists the distinct refractive indices the engine actually used. After the first simulation of a part with an unfamiliar material, check every value is plausible (> 1 for glasses and polymers) — compare them with the glass datasheet.
+The JSON report's `opticalProperties/refractiveIndices` lists the distinct refractive indices the engine actually used. After the first simulation of a part with an unfamiliar material, check every value is plausible (> 1 for glasses and polymers) — compare them with the glass datasheet.
 
 ---
 
@@ -139,12 +117,9 @@ The JSON report's `opticalProperties.refractiveIndices` lists the distinct refra
 
 Take the two in-plane axes u and v of the detector (x and y for a beam along Z, z and y for a beam along X):
 
-```
-centroid_u = mean(u_i)
-centroid_v = mean(v_i)
-RMS_radius = sqrt( mean( (u_i - cu)^2 + (v_i - cv)^2 ) )
-diameter_rms = 2 × RMS_radius
-```
+- `centroid_u = mean(u_i)` and `centroid_v = mean(v_i)`
+- `RMS_radius = sqrt( mean( (u_i - centroid_u)² + (v_i - centroid_v)² ) )`
+- `diameter_rms = 2 × RMS_radius`
 
 Weight each ray with `amplitude²` when the amplitudes differ. With 1000 rays the radius and the centroid are typically
 good to about 2 % of the radius for an ordinary spot, and to 5–10 % for a sharp core with a wide, faint halo. Don't
@@ -160,7 +135,7 @@ The JSON report is large, several hundred thousand characters at 1000 rays. Let 
 it with a script. If you can't do that, use `visCount: 100`; the errors are then about three times larger.
 `visCount` is a setting of the user's light source: say that you change it, and set it back afterwards.
 
-Report as: `RMS radius ≈ X.XX mm (estimate from N sampled rays)`. For a Gaussian beam the 1/e² radius is
+Report as: `RMS radius ≈ [value] mm (estimate from N sampled rays)`. For a Gaussian beam the 1/e² radius is
 1.41 × the RMS radius; for a uniform disc the edge radius is 1.41 × the RMS radius.
 
 ---

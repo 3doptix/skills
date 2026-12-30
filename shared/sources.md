@@ -12,7 +12,7 @@ fibre, LED, display or extended emitter, or doing EFL / refractive-index / beam-
 | Physical source | `sourceType` | Notes |
 |---|---|---|
 | Collimated beam / laser | `PLANE_WAVE` *(default)* | No divergence. Cross-section via `planeWaveShape`. |
-| Gaussian laser beam | `GAUSSIAN_BEAM` | Set the waist radius (`gaussianWaistX/Y`) and place the source **at the waist**. |
+| Gaussian laser beam | `GAUSSIAN_BEAM` | Set the waist radius (`gaussianWaistX`, `gaussianWaistY`) and place the source **at the waist**. |
 | Single-mode fibre output | `GAUSSIAN_BEAM` | Waist = MFD/2; place the source at the facet. |
 | Multimode fibre output | `POINT_SOURCE` | Half-cone angle = asin(NA), at the facet. When the core size matters, use a small `SCREEN_SOURCE` of that size instead. |
 | Diverging point emitter (cone) | `POINT_SOURCE` | Divergence via `pointSourceDivergenceType`. |
@@ -39,7 +39,7 @@ Every simulation needs at least one source with `isActive: true` (the default) a
 `RECTANGULAR` (`planeWaveWidth`/`Height`), `ELLIPTICAL`, `ARBITRARY`.
 
 **`POINT_SOURCE` divergence** (`pointSourceDivergenceType`): `HALF_CONE_ANGLE` *(default)*,
-`HALF_WIDTH_RECT`, `HALF_WIDTH_AT_Z`; angles via `pointSourceAngleX/Y` (0.001–180°, default 10°).
+`HALF_WIDTH_RECT`, `HALF_WIDTH_AT_Z`; angles via `pointSourceAngleX` and `pointSourceAngleY` (0.001–180°, default 10°).
 
 **`OMNIDIRECTIONAL_POINT_SOURCE`**: `omniTruncationAngle` (0.001–180°), `omniDistributionType`
 `RANDOM` *(default, supports aiming)* or `REGULAR` (Fibonacci lattice).
@@ -49,12 +49,12 @@ Every simulation needs at least one source with `isActive: true` (the default) a
 **Power** is relative (0–1 000 000, default 1), not watts. **Wavelengths** are an array in nm (default `[550]`).
 
 **`visCount`** (1–1000) is the number of rays traced by `3doptix_simulation_run`. Set it on create or change it
-later with `3doptix_light_source_configure`. The ray count of an analysis is separate (`meta.numRays`).
+later with `3doptix_light_source_configure`. The ray count of an analysis is separate (`meta/numRays`).
 
 **Aiming** (`aimingEnabled`, `aimingSurfaceId`, `aimingRadius`) sends rays toward one face — useful when
 most of an omnidirectional emitter's rays would miss the optics. Works with
 `OMNIDIRECTIONAL_POINT_SOURCE` (`RANDOM` only), `SCREEN_SOURCE` and `CUSTOM_BEAM_SOURCE`.
-`aimingSurfaceId` is the `surfaces[].id` of the target face from `parts_get_detailed`.
+`aimingSurfaceId` is the target face's `id` in the `surfaces` list of `parts_get_detailed`.
 
 - Aim an omnidirectional source with `omniTruncationAngle: 180`.
 - Use an aimed screen or custom-beam source for framing, focus and orientation. For brightness, uniformity or
@@ -71,11 +71,11 @@ Both are pixel grids. Each pixel emits with the chosen angular model.
 | `screenHalfWidth` / `screenHalfHeight` | Half-size in mm (full size = 2×) | 10 mm |
 | `screenPixelsX` / `screenPixelsY` | Grid size; auto-synced to an uploaded image | 20 × 20 |
 | `screenEmissionModel` | `OMNIDIRECTIONAL`, `LAMBERTIAN`, `GAUSSIAN`, `SUPER_GAUSSIAN`, `ABG`, `COS_NTH` | `GAUSSIAN` |
-| `screenSigmaX/Y`, `screenAzimuthTheta` | Gaussian / super-Gaussian width and azimuth (deg) | 10°, 10°, 0° |
-| `screenGx/Gy` | Super-Gaussian exponents | 1 |
-| `screenAbgA/B/G`, `screenCosN` | ABG and cosⁿ parameters | 1/2/2, 1.5 |
+| `screenSigmaX`, `screenSigmaY`, `screenAzimuthTheta` | Gaussian / super-Gaussian width and azimuth (deg) | 10°, 10°, 0° |
+| `screenGx`, `screenGy` | Super-Gaussian exponents | 1 |
+| `screenAbgA`, `screenAbgB`, `screenAbgG`, `screenCosN` | ABG and cosⁿ parameters | 1/2/2, 1.5 |
 | `screenMaxTheta` | Max emission half-angle (deg). To change it, send `screenEmissionModel` in the same call | 90° |
-| `screenWavelengthRed/Green/Blue` | Channel wavelengths (nm); custom beam uses red only | 630 / 532 / 465 |
+| `screenWavelengthRed`, `screenWavelengthGreen`, `screenWavelengthBlue` | Channel wavelengths (nm); custom beam uses red only | 630 / 532 / 465 |
 | `screenTransmittanceUrl` (+ `Name`, `Width`, `Height`) | Uploaded intensity image | — |
 | `screenPhaseUrl` (+ `Name`, `Width`, `Height`) | Uploaded phase image (`CUSTOM_BEAM_SOURCE` only) | — |
 
@@ -113,12 +113,10 @@ in the `3doptix-import` skill.
 
 Run analytically before placing parts; flag only conflicts with the spec.
 
-```
-Beam radius:     w(z) = w0·√(1 + (λz / πw0²)²)
-Rayleigh range:  z_R = πw0² / λ
-Collimator EFL:  f = beam_radius_target / tan(θ_div)
-At each lens:    check w(z_lens) against CA ≥ 1.5× beam diameter
-```
+- **Beam radius:** `w(z) = w0·√(1 + (λz / πw0²)²)`
+- **Rayleigh range:** `z_R = πw0² / λ`
+- **Collimator EFL:** `f = beam_radius_target / tan(θ_div)`
+- **At each lens:** check `w(z_lens)` against CA ≥ 1.5× beam diameter
 
 ---
 

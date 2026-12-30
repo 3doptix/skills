@@ -8,17 +8,17 @@ with `3doptix_cad_configure`. Catalog mounts take none.
 
 ## Workflow
 
-1. `3doptix_parts_get_detailed` on the part → pick the surface and note its `surface.id`.
+1. `3doptix_parts_get_detailed` on the part → pick the surface and note its `id`.
 2. Optionally `3doptix_surface_get` to confirm which physical face it is.
 3. `3doptix_surface_scattering_update(setupIdentifier, partIdentifier, surfaceIdentifier, enabled, scatteringData?)`.
 4. Scattering is computed **during simulation**, so the effect appears only after the next
    `3doptix_simulation_run` — ask for approval as usual.
 
-`surfaceIdentifier` must be the literal `surface.id`, never a label.
+`surfaceIdentifier` must be the literal `id` of the surface, never a label.
 
 ## Parameters
 
-`scatteringData.parameters`:
+`scatteringData/parameters`:
 
 | Field | Range | Notes |
 |---|---|---|

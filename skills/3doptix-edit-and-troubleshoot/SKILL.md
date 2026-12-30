@@ -59,7 +59,7 @@ Record the **old value** of anything you change, so it can be reverted exactly �
 | Add a part | Catalog search → `3doptix_setup_add_optics` → placement checks, as in a new design |
 | Replace a part | Add the new part, check it, then delete the old one (with confirmation) |
 | Delete a part | **Confirm with the user first.** `parts_list` before, `3doptix_part_delete`, `parts_list` after to verify |
-| Inspect a surface | `3doptix_surface_get` with the `surface.id` from `parts_get_detailed` |
+| Inspect a surface | `3doptix_surface_get` with the surface's `id` from `parts_get_detailed` |
 | Add or remove scattering | Read `references/scattering.md` |
 | Edit a catalog optic's spec | `3doptix_optics_update` with the whole object from `3doptix_optics_get` — public optics are auto-cloned; re-add the new `number_id` (conventions §5) |
 
@@ -81,7 +81,7 @@ propose, and change the setup after they agree. A request such as "fix it" is th
 turning or moving a part, activating or aiming a source. It does not cover deletions or simulation runs.
 
 Diagnose from data before changing anything. The most useful data is the per-surface hit count
-from `3doptix_simulation_analyze` (`surfaceHits[].hitCount`). Call it with `raysUrl` and `mapsUrl` from the last run
+from `3doptix_simulation_analyze` (`hitCount` in the `surfaceHits` list). Call it with `raysUrl` and `mapsUrl` from the last run
 (conventions §12), `setupIdentifier` and `format: "json"`. Walk the surfaces in
 beam order: **the first surface where the count collapses is where the problem is.** If there is no recent
 simulation, or its links are gone, ask before running one.
@@ -127,7 +127,7 @@ An upstream detector is never the cause: detectors don't block light at any opac
 - **Pose treated as centre:** the pose is the front vertex; every gap computed from centres is off by t/2.
 - **Detector placed at EFL from the lens pose** instead of `z_lens + T + BFL`.
 - **Reversed lens** in a rotated arm.
-- **Wrong refractive index:** check `opticalProperties.refractiveIndices` in the JSON report; if a
+- **Wrong refractive index:** check `opticalProperties/refractiveIndices` in the JSON report; if a
   value differs from the glass datasheet, use another catalog entry of the same glass.
 - **Residual divergence in an afocal system:** separation must be between principal planes
   (f₁ + f₂), not vertices.

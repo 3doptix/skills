@@ -38,13 +38,13 @@ folded or non-imaging layouts, coherence and polarisation.
    The new image detector is 50.8 × 50.8 mm. Set it to the size of the user's sensor with `3doptix_detector_configure`.
 3. `3doptix_imaging_system_prescription` → EFL, BFL, F/#, track, RMS spot per field and the `faceId` values.
    The RMS spot of these tools is a **radius**; compare twice its value with a required spot diameter. Here
-   `metrics.rms_spot` covers all wavelengths. `rms_spot_um` of the analyses is for the primary wavelength only.
+   `metrics/rms_spot` covers all wavelengths. `rms_spot_um` of the analyses is for the primary wavelength only.
 4. `3doptix_imaging_system_analyze(analyses: [...])`. Name only what you need: `spot`, `mtf_fft`, `psf`,
    `wavefront`, `distortion`, `field_curvature`, `lateral_color`, `seidel`, `encircled_energy`, `through_focus_spot`
    and more. The Huygens analyses are slow and run only when named.
    **MTF at one frequency:** the summary gives `mtf50`, the frequency where the MTF drops to 0.5. If that is at or above
    the frequency you need, the MTF there is 0.5 or better. Otherwise pass `mtfFrequencies: [..]` and
-   `blocks: ["mtf_fft"]` and read `fields[].values`; that answer is long.
+   `blocks: ["mtf_fft"]` and read `values` in the `fields` list; that answer is long.
 5. `3doptix_imaging_system_render(views: [...])` → chart links for the user, after the analyses have run. The view
    `schematic` draws the layout. **The links are public**: anyone who has one can open the picture.
 
@@ -69,12 +69,12 @@ needed: with the lens in its usual direction a front diaphragm doesn't help.
 2. Turn the lens so that its flatter outer face looks at the object (conventions §4.3).
 3. The hole radius for a wanted working F-number N_w is
    `r = |m| × (distance from object to diaphragm) / (2 × N_w)`; for an object at infinity it is `f / (2·N)`. Make a round
-   diaphragm: `3doptix_aperture_create(variant: "elliptical", …)` with this radius as `innerRadiusX/Y` and the
-   lens radius as `outerRadiusX/Y`. Place it at the starting distance.
-4. Pass it to the imaging system in `parts` and as `stop.part`, with `stop.radius` = the hole radius. A round aperture
+   diaphragm: `3doptix_aperture_create(variant: "elliptical", …)` with this radius as `innerRadiusX` and `innerRadiusY` and the
+   lens radius as `outerRadiusX` and `outerRadiusY`. Place it at the starting distance.
+4. Pass it to the imaging system in `parts` and as `stop/part`, with `stop/radius` = the hole radius. A round aperture
    and a lens turned by 180° are accepted. Set the object distance again, now measured to the diaphragm.
 5. Refocus with the image distance only (§3, "Refocus first"). `air_gaps` would also move the lens against the diaphragm.
-6. Turning the lens changes the magnification a little. Check `metrics.magnification` again, correct the object
+6. Turning the lens changes the magnification a little. Check `metrics/magnification` again, correct the object
    distance if the area no longer fits, and recalculate the required spot.
 7. The best distance depends on the lens. Try about 0.1·f more and less, **always at the same working F-number**, or the
    comparison is not fair: calculate the hole again for each distance (step 3) and compare `fno_working`. If the best one is
@@ -86,7 +86,7 @@ To move the diaphragm in an existing system:
 1. Calculate the hole radius with the formula of step 3 and the new distance from the object to the diaphragm.
 2. Move the part with `3doptix_parts_configure` (its pose is relative to the system) and change its hole with
    `3doptix_aperture_configure`.
-3. Call `3doptix_imaging_system_update` with the new object distance and the same radius as `stop.radius`.
+3. Call `3doptix_imaging_system_update` with the new object distance and the same radius as `stop/radius`.
 4. Check that `fno_working` is what you wanted.
 
 ---
@@ -107,11 +107,11 @@ To move the diaphragm in an existing system:
 5. Guided run: `goal: { objective, variableKinds, fieldEmphasis, holds, limits }`. Objectives: `rms_spot`,
    `mtf_nyquist`, `rms_wavefront`, `pixel_energy`. `fieldEmphasis`: `all`, `on_axis` or `edge`; more weight on one
    field can soften the others, so compare every field with the refocused version, and use gentler
-   `settings.fieldWeights` if one gets worse. Variables include `radii`, `air_gaps`,
+   `settings/fieldWeights` if one gets worse. Variables include `radii`, `air_gaps`,
    `glass_thickness`, `glass` and `positions`. Catalog lenses keep their shape unless `allowCustom: true`.
 6. Read `summary`, `changes`, `warnings`, `physical_issues` and `verification`. Recommend the design only when it
-   improved and `verification.status` is `within`. `run_state: "timed_out"` is a partial result: run again with a longer
-   `settings.timeLimitSeconds` (default 120, at most 600). A new run starts from the saved design, not from the partial
+   improved and `verification/status` is `within`. `run_state: "timed_out"` is a partial result: run again with a longer
+   `settings/timeLimitSeconds` (default 120, at most 600). A new run starts from the saved design, not from the partial
    one. If 600 s is not enough either, report the partial result as such.
    `rms_spot_um` in the optimizer's summary covers all wavelengths.
    Check the gaps and lens edges of the new design against conventions §11. If one is too thin to build, run again with a

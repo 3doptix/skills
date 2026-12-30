@@ -50,7 +50,7 @@ Other Zemax formats: binary `.ZOS` files, `.ZAR` archives and `.ZMF` lens catalo
 
 | Problem | Action |
 |---|---|
-| `failed` | Report `validation.message` if present; ask whether to retry |
+| `failed` | Report the `message` in `validation` if present; ask whether to retry |
 | `expired` | Request a fresh link |
 | Still `pending` after ~2 min | Report the timeout; ask the user to check the upload and whether to retry |
 
@@ -58,11 +58,9 @@ Other Zemax formats: binary `.ZOS` files, `.ZAR` archives and `.ZMF` lens catalo
 
 ## 3. Zemax / CODE V lens file → setup
 
-```
-request_file_upload(contentType: "application/octet-stream", category: "seq_zmx")
-  → user uploads → poll get_upload_status until "complete"
-  → setup_convert_seq_zmx(s3Url, setupName?)               # 30–120 s
-```
+1. `3doptix_request_file_upload` with `contentType: "application/octet-stream"` and `category: "seq_zmx"`.
+2. The user uploads the file. Poll `3doptix_get_upload_status` until `"complete"`.
+3. `3doptix_setup_convert_seq_zmx` with `s3Url` and, if you like, `setupName`. It takes 30–120 s.
 
 - `setupName`: default to the file name plus a timestamp (`[Name]_YYYY-MM-DD_HH-MM`); check
   `3doptix_setup_list` (`limit: 200`) for clashes.
@@ -70,7 +68,7 @@ request_file_upload(contentType: "application/octet-stream", category: "seq_zmx"
 - The converter creates the optics and the file's **imaging system** (stop, fields, wavelengths, object and image
   distance). It removes the file's own light source and detector, so lens analyses and the optimizer work at
   once (`../../shared/imaging-systems.md`), while `3doptix_simulation_run` needs a source first.
-- `imaging_system.created: false` comes with `reasons`. Report them and, if it makes sense, define the system
+- `created: false` in `imaging_system` comes with `reasons`. Report them and, if it makes sense, define the system
   with `3doptix_imaging_system_create`.
 - The import covers geometry, glasses and the imaging system. **Set the coatings afterwards** when transmission or
   ghosts matter: ask the user which ones the design uses.
@@ -88,7 +86,7 @@ request_file_upload(contentType: "application/octet-stream", category: "seq_zmx"
 2. Snapshot the setup (`3doptix_parts_list`, `parts_get_detailed`) for parts and positions.
 3. Run `3doptix_imaging_system_prescription`. It has the radii, thicknesses, glasses and diameters: compare them, and
    EFL, F/# and track, with the original design. A clear difference points at a surface or glass that was approximated.
-   Report `metrics.transmission` too: it is the share of light that gets through at each field point, so a low value at the
+   Report `transmission` in `metrics` too: it is the share of light that gets through at each field point, so a low value at the
    edge means dark corners.
 4. Offer the lens analyses. For "where are the aberrations worst", run `spot`, `wavefront`, `field_curvature`,
    `distortion` and `seidel` and name the worst field. Switch to the `3doptix-analysis` skill for more.
@@ -96,17 +94,15 @@ request_file_upload(contentType: "application/octet-stream", category: "seq_zmx"
    lenses** (`global_pose` of the first lens).
 
 If conversion fails outright, report the error, ask whether the file is sequential, and point the
-user to https://www.3doptix.com/contact-us if it still fails.
+user to the contact page of the 3DOptix website if it still fails.
 
 ---
 
 ## 4. `.opt` setup file → setup
 
-```
-request_file_upload(contentType: "application/octet-stream", category: "setup")
-  → user uploads → poll get_upload_status until "complete"
-  → setup_create_from_file(s3Url, setupName?, unit?)
-```
+1. `3doptix_request_file_upload` with `contentType: "application/octet-stream"` and `category: "setup"`.
+2. The user uploads the file. Poll `3doptix_get_upload_status` until `"complete"`.
+3. `3doptix_setup_create_from_file` with `s3Url`; `setupName` and `unit` are optional.
 
 - `setupName` overrides the name stored in the file; `unit` (`"mm"`/`"inch"`) overrides its units.
 - The created setup is not listed publicly, but anyone who has its link can view it (conventions §7). Snapshot it and
@@ -116,12 +112,11 @@ request_file_upload(contentType: "application/octet-stream", category: "setup")
 
 ## 5. STEP / CAD part → mechanical or optical part
 
-```
-request_file_upload(contentType: "application/step", category: "cad")
-  → user uploads → poll get_upload_status until "complete"
-  → cad_upload_and_process(s3Url, name, cadType, material?, resolution?)   # 30–120 s
-  → setup_add_optomechanics(setupIdentifier, componentNumberId, label?, pose?)
-```
+1. `3doptix_request_file_upload` with `contentType: "application/step"` and `category: "cad"`.
+2. The user uploads the file. Poll `3doptix_get_upload_status` until `"complete"`.
+3. `3doptix_cad_upload_and_process` with `s3Url`, `name` and `cadType`; `material` and `resolution` are optional. It takes
+   30–120 s.
+4. `3doptix_setup_add_optomechanics` with `setupIdentifier` and `componentNumberId`; `label` and `pose` are optional.
 
 - `name`: the uploaded file name without its extension — don't ask.
 - `cadType` decides what the part does to light and **cannot be changed later**:
@@ -149,17 +144,15 @@ Call `3doptix_get_tool_guide("cad_upload_and_process")` for full parameters.
 
 ## 6. Image for a screen or custom-beam source
 
-```
-request_file_upload(contentType: "image/png", category: "screen_image", setupId)
-  → user uploads → poll get_upload_status until "complete"
-  → light_source_create / light_source_configure with
-       screenTransmittanceUrl = s3Url  (SCREEN_SOURCE intensity image)
-       screenPhaseUrl         = s3Url  (CUSTOM_BEAM_SOURCE phase image)
-```
+1. `3doptix_request_file_upload` with `contentType: "image/png"` and `category: "screen_image"`, and the `setupId`.
+2. The user uploads the file. Poll `3doptix_get_upload_status` until `"complete"`.
+3. `3doptix_light_source_create` or `3doptix_light_source_configure`, with the `s3Url` as
+   - `screenTransmittanceUrl` for the intensity image of a `SCREEN_SOURCE`
+   - `screenPhaseUrl` for the phase image of a `CUSTOM_BEAM_SOURCE`
 
 - `setupId` is **required** for `screen_image` — it decides where the image is stored.
 - The completed status's metadata includes the image width and height; pass them as
-  `screenTransmittanceWidth/Height` or `screenPhaseWidth/Height` (they set the pixel grid).
+  `screenTransmittanceWidth` and `screenTransmittanceHeight`, or `screenPhaseWidth` and `screenPhaseHeight` (they set the pixel grid).
 - Source parameters (size, emission model, RGB wavelengths) are in `../../shared/sources.md` §3.
 
 ---

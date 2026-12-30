@@ -2,13 +2,10 @@
   "name": "3doptix",
   "description": "Optical design and simulation powered by the 3DOptix platform. Bundles the 3DOptix MCP server with skills for designing new setups, editing and debugging existing ones, ray-trace simulation and analysis, optimisation, and importing Zemax, CODE V and CAD files.",
   "author": {
-    "name": "3DOptix",
-    "email": "support@3doptix.com",
-    "url": "https://www.3doptix.com"
+    "name": "3DOptix"
   },
-  "homepage": "https://www.3doptix.com",
-  "repository": "https://github.com/3doptix/skills",
   "license": "MIT",
+  "privacyPolicyUrl": "https://www.3doptix.com/privacy-policy",
   "keywords": [
     "optics",
     "optical-design",
@@ -18,5 +15,5 @@
     "zemax",
     "cad"
   ],
-  "version": "1.1.5"
+  "version": "1.1.6"
 }

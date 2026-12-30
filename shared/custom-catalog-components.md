@@ -19,23 +19,13 @@ Custom parts are the exception. Search the catalog first (type-specific `3doptix
 Hardcoded or eyeballed radii almost always miss the target EFL by 10–30 % — small radius errors integrate into large focal-length errors via the lens-maker equation, and the user only sees the problem after running a simulation. Run this sequence before every `3doptix_lens_create`.
 
 ### Step A — Refractive index at design wavelength
-```
-3doptix_calculate_refractive_index(
-  material: "N-BK7",
-  wavelength: { value: 550, units: "nm" }
-) → n
-```
+Call `3doptix_calculate_refractive_index` with `material: "N-BK7"` and `wavelength: { value: 550, units: "nm" }`. It returns `n`.
 Glasses vary by ~0.01–0.03 in refractive index across the visible band, so a generic `n = 1.5` assumption can shift EFL by several percent. Compute `n` at the actual design wavelength. For multi-wavelength systems, compute at each λ and target the primary one. Use the optional `company` param (e.g. `"Schott"`) to disambiguate when multiple materials match.
 
 ### Step B — Radii from EFL, n, thickness
-```
-3doptix_find_spherical_radii_for_target_efl(
-  refractive_index: n,
-  efl: <target EFL>,
-  system_units: "mm",
-  central_thickness: T    ← starting value: D / 20 (D = clear aperture diameter)
-) → { r1, r2 }  per lens subtype
-```
+Call `3doptix_find_spherical_radii_for_target_efl` with `refractive_index: n`, `efl` = the target EFL, `system_units: "mm"` and
+`central_thickness: T`. Start with `T = D / 20`, where D is the clear aperture diameter. It returns `{ r1, r2 }` for each lens
+subtype.
 The tool takes positive focal lengths only. For a **diverging lens** pass |f|, then set the signs yourself: the front
 face of a plano-concave lens gets a negative `r1`; a biconcave lens has `r1 < 0` and `r2 > 0`. Step C must then give a
 negative EFL.
@@ -45,26 +35,16 @@ There is no shape-factor parameter — the tool returns radii for all valid subt
 **Radius signs follow the side of the centre of curvature**, in every lens tool: positive when it lies on the +Z side. A biconvex lens has `r1 > 0` and `r2 < 0`, also where a parameter is described as "convex" or "concave"; two positive radii make a meniscus. Its power depends on how much the radii differ: 50 and 50 mm give almost none, 20 and 100 mm a clearly positive lens. A flat side is a very large radius (e.g. `1e9`) in the EFL calculator and an omitted field in `lens_create`.
 
 ### Step C — Verify EFL
-```
-3doptix_spherical_lens_maker_calculate_efl(
-  refractive_index: n,
-  r1: <value>,
-  r2: <value>,
-  central_thickness: T
-) → efl
-```
+Call `3doptix_spherical_lens_maker_calculate_efl` with `refractive_index: n`, `r1`, `r2` and `central_thickness: T`. It returns
+the EFL.
 EFL must match target within ≤ 1 % (≤ 0.1 % for precision systems). If off: adjust `central_thickness` or choose a different subtype's radii, then re-verify.
 
 ### BFL and detector position
 
 Always report **BFL** and principal plane shift `H = EFL − BFL` to the user. Compute BFL analytically:
-```
-BFL = EFL·(1 - (n-1)·T / (n·R1))
-```
+`BFL = EFL·(1 - (n-1)·T / (n·R1))`
 Detector position — the lens `pose` is its **front vertex** (conventions §3), so the back vertex sits at `z_lens + T`:
-```
-z_detector = z_lens + T + BFL        ← never place at EFL from the pose point
-```
+`z_detector = z_lens + T + BFL`. Never place the detector at EFL from the pose point.
 
 For the distance in front of the lens use the front focal length, `FFL = EFL·(1 + (n−1)·T / (n·R2))`, measured from the
 front vertex toward the source. The vertex gap of an afocal pair is `BFL₁ + FFL₂`.
@@ -72,23 +52,21 @@ front vertex toward the source. The vertex gap of an afocal pair is `BFL₁ + FF
 ### Manufacturability check
 
 Run before `3doptix_lens_create`:
-```
-sag(R, D) = |R| - √(R² - (D/2)²)      [0 for a flat side]
-E = T - sag(R1, D) - sag(R2, D)       [edge thickness; add the sag of a concave side instead]
-Required: T ≥ 1 mm  AND  E ≥ 1 mm
-```
+
+- `sag(R, D) = |R| - √(R² - (D/2)²)`, and 0 for a flat side
+- edge thickness `E = T - sag(R1, D) - sag(R2, D)`; add the sag of a concave side instead
+- required: `T ≥ 1 mm` **and** `E ≥ 1 mm`
+
 If either fails: increase `T` by 1 mm, re-call `3doptix_find_spherical_radii_for_target_efl`, re-verify. Iterate until both pass. For biconcave lenses the center thickness floor (`T ≥ 1 mm`) applies instead of edge thickness.
 
 ### Full sequence
-```
-1. 3doptix_calculate_refractive_index(material, wavelength) → n
-2. 3doptix_find_spherical_radii_for_target_efl(n, efl, system_units, central_thickness) → r1, r2
-3. 3doptix_spherical_lens_maker_calculate_efl(n, r1, r2, central_thickness) → verify EFL
+1. `3doptix_calculate_refractive_index` (material, wavelength) → n
+2. `3doptix_find_spherical_radii_for_target_efl` (n, efl, system_units, central_thickness) → r1, r2
+3. `3doptix_spherical_lens_maker_calculate_efl` (n, r1, r2, central_thickness) → verify EFL
 4. Manufacturability check (sag + edge/center thickness)
-5. 3doptix_lens_create(variant, name, materialId, diameter, thickness, r1, r2)
-   ← materialId = number_id from 3doptix_material_search_by_name (e.g. "n-bk7_schott")
-6. 3doptix_optics_get(number_id) → check that `subType` is the shape you meant, before placing it
-```
+5. `3doptix_lens_create` (variant, name, materialId, diameter, thickness, r1, r2). `materialId` is the `number_id` from
+   `3doptix_material_search_by_name` (e.g. `"n-bk7_schott"`)
+6. `3doptix_optics_get` (number_id) → check that `subType` is the shape you meant, before placing it
 
 ## Component Variant Reference
 

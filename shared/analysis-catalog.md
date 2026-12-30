@@ -17,7 +17,7 @@ Never run `3doptix_analysis_run` automatically. After each `3doptix_simulation_r
 | Source coherence | Coherent analyses → only when source is coherent or partially coherent. Never offer for incoherent sources. |
 | Spectral analysis | Offer `"Spectral Collection Analysis"` only when the source has multiple visible wavelengths or the user asks for spectral/color collection. |
 | Ray count | Power comes from an analysis with 1,000,000 rays per source; 100,000 is the minimum. RMS radius and centroid come from the ray table (at most 1000 rays per source), as estimates. |
-| Analysis resolution | For FAST (`"Spot (Incoherent Irradiance)"` with `meta.type: 0`), keep `meta.resolution.x <= 100` and `meta.resolution.y <= 100`; use ADVANCED (`meta.type: 1`) for high-resolution runs. For the workflow's default Advanced Incoherent preset, explicitly pass `meta.resolution: { x: 300, y: 300 }`. |
+| Analysis resolution | For FAST (`"Spot (Incoherent Irradiance)"` with `meta/type: 0`), keep `meta/resolution/x <= 100` and `meta/resolution/y <= 100`; use ADVANCED (`meta/type: 1`) for high-resolution runs. For the workflow's default Advanced Incoherent preset, explicitly pass `meta/resolution: { x: 300, y: 300 }`. |
 | Simulation quality | Do not offer any analysis if the beam misses the detector or collection is far below what the design predicts. Flag the geometry issue first. Low collection is normal for screen and omnidirectional sources, beam splitters and spectrometers. |
 
 ## Offer Format
@@ -30,19 +30,17 @@ Analysis selection guide:
 - Focus position, footprints, lost rays, RMS radius and centroid → ray table (`3doptix_simulation_analyze`). Power, peak irradiance and the shape of the spot → `"Spot (Incoherent Irradiance)"`.
 - PSF, MTF, wavefront, distortion, field curvature of an imaging lens → `3doptix_imaging_system_analyze`.
 
-```
-════════════════════════════════════════════
-Analyses available for your system at this stage:
-1. Spot size estimate on sensor plane -> ray table / `3doptix_simulation_analyze`
-2. Focus plane distance -> ray table / `3doptix_simulation_analyze`
-3. Spot diagram (irradiance map) -> `"Spot (Incoherent Irradiance)"` or `"Spot (Coherent Irradiance)"`
-4. Phase on a detector -> `"Coherent Phase"` (coherent sources only)
-5. PSF, MTF, wavefront, distortion -> imaging-system tools (imaging lenses only, no GPU time)
+Present the offer in this form, as a normal numbered list:
 
-Select by number, list multiple (e.g. '1 3'),
-or type 'all' to run all applicable analyses.
-════════════════════════════════════════════
-```
+*Analyses available for your system at this stage:*
+
+1. Spot size estimate on sensor plane, from the ray table (`3doptix_simulation_analyze`)
+2. Focus plane distance, from the ray table (`3doptix_simulation_analyze`)
+3. Spot diagram (irradiance map): `"Spot (Incoherent Irradiance)"` or `"Spot (Coherent Irradiance)"`
+4. Phase on a detector: `"Coherent Phase"` (coherent sources only)
+5. PSF, MTF, wavefront, distortion: imaging-system tools (imaging lenses only, no GPU time)
+
+*Select by number, list multiple (e.g. '1 3'), or type 'all' to run all applicable analyses.*
 
 After presenting results, ask: *"Would you like to iterate, run additional analyses, or move to a different step?"*
 
@@ -53,20 +51,20 @@ After presenting results, ask: *"Would you like to iterate, run additional analy
 Use `3doptix_analysis_run` for irradiance and phase on a surface. Ray-table rows use `3doptix_simulation_analyze` instead. **Note:** `3doptix_analysis_run` is a combined tool — it configures an analysis type on a surface **and** immediately runs the ray tracing simulation in a single operation. It is not just an analysis configuration step. Present results as described immediately after each analysis completes.
 
 `3doptix_analysis_run` accepts seven names. Use them exactly:
-- FAST (`meta.type: 0`): `"Spot (Incoherent Irradiance)"` only.
-- ADVANCED (`meta.type: 1`): `"Spot (Incoherent Irradiance)"`, `"Spot (Coherent Irradiance)"`, `"Coherent Phase"`, the `" Polarized"` version of each of the three, and `"Spectral Collection Analysis"`.
+- FAST (`meta/type: 0`): `"Spot (Incoherent Irradiance)"` only.
+- ADVANCED (`meta/type: 1`): `"Spot (Incoherent Irradiance)"`, `"Spot (Coherent Irradiance)"`, `"Coherent Phase"`, the `" Polarized"` version of each of the three, and `"Spectral Collection Analysis"`.
 
 PSF, MTF, wavefront (OPD), distortion and through-focus analyses come from the imaging-system tools.
 
-`meta.numRays` must be an object keyed by light source part `id` values from `3doptix_parts_list` where `type === 8`; do not use labels, wavelengths, or display names as keys. Include every light source of type 8 in the setup, switched-off ones too (0 rays is allowed).
+A slash goes one level down: `meta/type` is the field `type` inside `meta`. Send nested objects, never a key with a slash in it. `meta/numRays` must be an object keyed by light source part `id` values from `3doptix_parts_list` where `type === 8`; do not use labels, wavelengths, or display names as keys. Include every light source of type 8 in the setup, switched-off ones too (0 rays is allowed).
 
-For the default Advanced Incoherent offer, use `meta.name: "Spot (Incoherent Irradiance)"`, `meta.type: 1`, `meta.numRays` with `1000000` rays per active light-source ID, and explicitly pass `meta.resolution: { x: 300, y: 300 }`. `meta.type` and `meta.resolution` are required parameters.
+For the default Advanced Incoherent offer, use `meta/name: "Spot (Incoherent Irradiance)"`, `meta/type: 1`, `meta/numRays` with `1000000` rays per active light-source ID, and explicitly pass `meta/resolution: { x: 300, y: 300 }`. `meta/type` and `meta/resolution` are required parameters.
 
 ### Spot / Irradiance Analyses
 
 | Analysis | Mode | Chat Presentation |
 |----------|------|-------------------|
-| `"Spot (Incoherent Irradiance)"` | FAST / ADV | Default Advanced Incoherent: `meta.type: 1`, 1,000,000 rays per active source ID in `meta.numRays`, explicit `meta.resolution: { x: 300, y: 300 }`. Rendered false-color image. Annotate: total power as a fraction, peak irradiance, spot shape. Add RMS radius and centroid from the ray table. |
+| `"Spot (Incoherent Irradiance)"` | FAST / ADV | Default Advanced Incoherent: `meta/type: 1`, 1,000,000 rays per active source ID in `meta/numRays`, explicit `meta/resolution: { x: 300, y: 300 }`. Rendered false-color image. Annotate: total power as a fraction, peak irradiance, spot shape. Add RMS radius and centroid from the ray table. |
 | `"Spot (Coherent Irradiance)"` | ADVANCED | Rendered false-color irradiance map for coherent sources. Annotate: fringe shape, period and contrast. |
 | `"Coherent Phase"` | ADVANCED | Rendered false-color phase map. Annotate: the phase range, qualitative aberration type. RMS wavefront error comes from the imaging-system tools. |
 | `"Spectral Collection Analysis"` | ADVANCED | Use for multi-wavelength visible/RGB systems. Annotate color spread, collection balance, and wavelength-dependent behavior. |
@@ -81,7 +79,7 @@ For the default Advanced Incoherent offer, use `meta.name: "Spot (Incoherent Irr
 | Spot Size on Sensor Plane | Ray table / `3doptix_simulation_analyze` | Text block: RMS radius, centroid offset, rays on sensor, marked as an estimate from N sampled rays. |
 | Focus Plane Distance | Ray table / `3doptix_simulation_analyze` | Text block: current detector z, paraxial focus z, delta (shift), min RMS at focus, RMS at detector. Converging beam only. |
 
-For FAST analysis runs, keep `meta.resolution.x <= 100` and `meta.resolution.y <= 100`. This limit applies to analysis resolution, not detector physical size.
+For FAST analysis runs, keep `meta/resolution/x <= 100` and `meta/resolution/y <= 100`. This limit applies to analysis resolution, not detector physical size.
 
 ## Reading the Numbers
 
@@ -102,13 +100,13 @@ For FAST analysis runs, keep `meta.resolution.x <= 100` and `meta.resolution.y <
 
 ## Rendering Analysis Outputs
 
-`3doptix_analysis_run` returns analysis `.bin.zip` data and `maps_url`; it does not by itself return a rendered PNG/JPEG. For analysis-image rows where the chat presentation says "rendered image" or "rendered false-color image", call `3doptix_analysis_render` after `3doptix_analysis_run` succeeds:
+`3doptix_analysis_run` returns zipped analysis files and `maps_url`; it does not by itself return a rendered PNG/JPEG. For analysis-image rows where the chat presentation says "rendered image" or "rendered false-color image", call `3doptix_analysis_render` after `3doptix_analysis_run` succeeds:
 
-1. Use `analysisUrl` from the right `data.analysis[].url` item (see "Which file to use" above). The list is not in numerical order: go by the file name.
-2. Use `mapsUrl` from `data.maps_url`.
+1. Use `analysisUrl` from the `url` of the right item in the list `data/analysis` (see "Which file to use" above). The list is not in numerical order: go by the file name.
+2. Use `mapsUrl` from `data/maps_url`.
 3. Use `mode: "image"` for normal chat presentation, or `mode: "zip"` when the user asks for downloadable plain image + overlay + metadata.
 4. Default `displayType` to `"FALSE_COLOR"` for irradiance/spot and phase maps unless the user requests another rendering style. Valid override strings are `"GRAY_SCALE"`, `"SPECTRAL_VIEW"`, and `"USER_DEFINED_COLORS"`.
-5. Present the returned `data.imageUrl` or `data.zipUrl`. To read the values yourself, see "Reading the Numbers".
+5. Present the returned `data/imageUrl` or `data/zipUrl`. To read the values yourself, see "Reading the Numbers".
 
 ## `3doptix_analysis_update` Restriction
 

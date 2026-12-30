@@ -35,7 +35,7 @@ the go-ahead.
 1. Summarise what will run (sources, wavelengths, detectors) and ask: *"Ready to run the simulation?"* Skip the
    question when an approved plan lists this run.
 2. `3doptix_simulation_run`.
-3. `3doptix_simulation_analyze` with `raysUrl` = `results.data.ray_table` and `mapsUrl` = `maps_url` from that answer,
+3. `3doptix_simulation_analyze` with `raysUrl` = `results/data/ray_table` and `mapsUrl` = `maps_url` from that answer,
    copied exactly (conventions §12). Always add `setupIdentifier`, or no detector metrics come back:
    - `format: "summary"` for the first look — compact, still structured.
    - `format: "json"` when you need `surfaceHits` (ray table, CSV, per-surface
@@ -71,11 +71,11 @@ shape of the spot need `3doptix_analysis_run`.
 
 ## 5. Run the chosen analysis
 
-1. `3doptix_parts_list` → light-source part IDs (type 8). `meta.numRays` needs the part `id` of
+1. `3doptix_parts_list` → light-source part IDs (type 8). `meta/numRays` needs the part `id` of
    **every** one, switched-off sources too (0 rays is allowed).
 2. Surface IDs come from `3doptix_parts_get_detailed` (the detector's surface, usually).
 3. `3doptix_analysis_run` — it configures the analysis **and** runs the simulation in one call.
-   Use the exact `meta.name` strings and presets in the reference; call
+   Use the exact `meta/name` strings and presets in the reference; call
    `3doptix_get_tool_guide("analysis_run")` when unsure.
 4. Pick the right result file: one run returns several (`../../shared/analysis-catalog.md`, "Reading the Numbers").
    Render: `3doptix_analysis_render(analysisUrl, mapsUrl, mode: "image", displayType: "FALSE_COLOR")`
@@ -96,11 +96,10 @@ Then ask: *"Would you like to iterate, run additional analyses, or move to a dif
 
 When the user changes something and re-runs, keep a small run log and present deltas:
 
-```
-Run | Change                     | Collection | RMS radius | Centroid (x, y) | Notes
- 1  | baseline                   | 97.8 %     | 41 µm      | (0.00, 0.00)    |
- 2  | Lens 2 z: 50 → 52 mm       | 97.6 %     | 18 µm      | (0.00, 0.01)    | near focus
-```
+| Run | Change | Collection | RMS radius | Centroid (x, y) | Notes |
+|---|---|---|---|---|---|
+| 1 | baseline | 97.8 % | 41 µm | (0.00, 0.00) | |
+| 2 | Lens 2 z: 50 → 52 mm | 97.6 % | 18 µm | (0.00, 0.01) | near focus |
 
 Only compare runs with the same source settings and ray count; say so when they differ. When comparing two
 variants, change only the thing under test and report ratios. Running an analysis

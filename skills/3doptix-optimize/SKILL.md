@@ -44,13 +44,12 @@ belong to the manual protocol; the built-in optimizer doesn't need them.
 
 Track phase transitions explicitly. Display this at the start of every optimization session and update it as you progress.
 
-```
-SESSION CHECKLIST — [Setup Name]
-[ ] Phase 0 — Intake:    system type, FOMs, free variables, constraints
-[ ] Phase 1 — Baseline:  layout read → collision map → analytical pre-check → simulate
-[ ] Phase N — Iterate:   analytical verify → user approves → apply → simulate (repeat)
-[ ] Phase F — Summary:   before/after comparison, widget URL
-```
+**Session checklist: [Setup Name]**
+
+- [ ] **Phase 0 — Intake:** system type, FOMs, free variables, constraints
+- [ ] **Phase 1 — Baseline:** layout read → collision map → analytical pre-check → simulate
+- [ ] **Phase N — Iterate:** analytical verify → user approves → apply → simulate (repeat)
+- [ ] **Phase F — Summary:** before/after comparison, widget URL
 
 ---
 
@@ -128,22 +127,21 @@ Read the layout first (Phase 1, Step 1). Reading changes nothing, and the "Curre
 
 Summarize all inputs in this table. Do not run or change anything until the user explicitly approves. If they change anything, regenerate and resubmit.
 
-```
-OPTIMIZATION PLAN — [Setup Name]
-System: [type] | Wavelength(s): [λ]
+**Optimization plan: [Setup Name]** — System: [type], wavelength(s): [λ]
 
-Variable         | Current | Min   | Max   | Step
-─────────────────────────────────────────────────
-[component DOF]  | [val]   | [min] | [max] | [step]
-─────────────────────────────────────────────────
-FOMs (ranked):    [P1], [P2], ...
-Flux floor:       [X]% | Min rays: [N]
-Collision floor:  [X] mm
-Fixed parts:      [list]
-Fixed pairs:      [list]
-─────────────────────────────────────────────────
-Approved? (yes / modify / cancel)
-```
+| Variable | Current | Min | Max | Step |
+|---|---|---|---|---|
+| [component DOF] | [val] | [min] | [max] | [step] |
+
+| Setting | Value |
+|---|---|
+| FOMs (ranked) | [P1], [P2], ... |
+| Flux floor | [X] %, min rays: [N] |
+| Collision floor | [X] mm |
+| Fixed parts | [list] |
+| Fixed pairs | [list] |
+
+*Approved? (yes / modify / cancel)*
 
 ---
 
@@ -164,9 +162,7 @@ Present a layout inventory table to the user.
 
 From `3doptix_parts_get_detailed` surface data, compute the axial gap between every adjacent element pair:
 
-```
-gap(A→B) = entry vertex of B − exit vertex of A      (positions along the beam direction)
-```
+`gap(A→B) = entry vertex of B − exit vertex of A`, with positions along the beam direction.
 
 - Correct the gap for curved, tilted and mounted parts as in `../../shared/placement-checks.md` §6.
 - Flag any gap ≤ collision floor immediately — before simulating.
@@ -190,19 +186,17 @@ A focus or pointing error that you are about to optimise is expected here and is
 - For flux, add a reference detector right after the source, facing the beam and larger than it.
 - Call `3doptix_simulation_run` → on completion, call `3doptix_simulation_analyze` (`raysUrl` and `mapsUrl` from that answer, conventions §12; `setupIdentifier`; `format: "json"`) to see the beam path and where rays are lost.
 - **RMS spot, centroid, divergence, encircled energy:** calculate them from the ray table (`../../shared/ray-table.md`) and mark them as estimates. They scatter by about 2 %, more for a spot with a wide halo, so don't count a change below 5 % as an improvement.
-- **Flux, peak irradiance, uniformity:** run one `3doptix_analysis_run` preset on the detector. Agree it once in Phase 0 and use it in every iteration, so results stay comparable: `meta.name: "Spot (Incoherent Irradiance)"`, `meta.type: 1`, a fixed `meta.resolution`, and the same `meta.numRays` for every light source of type 8. For peak irradiance or the spot shape, choose the detector size and resolution so that one pixel is at most a fifth of the target spot. Read the total from the file `analysis_3`. Flux is its power divided by the power of the same analysis right after the source; that reference run is needed once.
+- **Flux, peak irradiance, uniformity:** run one `3doptix_analysis_run` preset on the detector. Agree it once in Phase 0 and use it in every iteration, so results stay comparable: `meta/name: "Spot (Incoherent Irradiance)"`, `meta/type: 1`, a fixed `meta/resolution`, and the same `meta/numRays` for every light source of type 8. For peak irradiance or the spot shape, choose the detector size and resolution so that one pixel is at most a fifth of the target spot. Read the total from the file `analysis_3`. Flux is its power divided by the power of the same analysis right after the source; that reference run is needed once.
 - Render or download each result before the next run: the same analysis run again overwrites its earlier files.
 
 ### Step 5 — Present Baseline Results
 
-```
-Metric            | Analytical Est. | Simulated | Target  | Delta  | Status
-──────────────────────────────────────────────────────────────────────────
-Flux on detector  | ~74%            | 71%       | ≥ 80%   | −9%    | FAIL
-RMS spot radius   | ~35 µm          | 38 µm     | ≤ 15 µm | +23 µm | FAIL
-System length     | 248 mm          | —         | ≤ 300   | —      | PASS
-Min element gap   | 4.2 mm          | —         | ≥ 2 mm  | —      | PASS
-```
+| Metric | Analytical est. | Simulated | Target | Delta | Status |
+|---|---|---|---|---|---|
+| Flux on detector | ~74 % | 71 % | ≥ 80 % | −9 % | FAIL |
+| RMS spot radius | ~35 µm | 38 µm | ≤ 15 µm | +23 µm | FAIL |
+| System length | 248 mm | — | ≤ 300 mm | — | PASS |
+| Min element gap | 4.2 mm | — | ≥ 2 mm | — | PASS |
 
 Propose the first metric to tackle (use the Priority Order below). Wait for user approval before starting iterations.
 
@@ -230,9 +224,9 @@ Go straight on to Step B. The user decides once, in Step C, with the results of 
 Run all four checks before any call that changes or runs something. Read calls are fine, and the collision check needs them. This is what prevents wasted simulations on physically broken configurations.
 
 **1. Collision check** — for every adjacent pair affected by the proposed move:
-```
-gap(A→B) = proposed entry vertex of B − exit vertex of A
-```
+
+`gap(A→B) = proposed entry vertex of B − exit vertex of A`
+
 Moving a part's pose by Δ moves both its vertices by Δ. Correct the gap for curved, tilted and mounted parts as in `../../shared/placement-checks.md` §6.
 If `gap ≤ collision floor` → **BLOCK**. Propose the nearest safe value. Ask for confirmation.
 
@@ -263,13 +257,13 @@ Show the estimate to the user before simulation — it gives them confidence in 
 
 ### Step C — Present Analytical Result & Request Approval
 
-```
-Proposed: [Component] [DOF]: [old] → [new]
-Predicted metric: [current] → [estimate]  (target: [X])
-Collision map: all gaps PASS
-  — OR —
-Collision map: ⚠️ gap [A→B] = X mm (floor: Y mm)
-```
+Show the user:
+
+- **Proposed:** [Component] [DOF]: [old] → [new]
+- **Predicted metric:** [current] → [estimate] (target: [X])
+- **Collision map:** all gaps PASS, **or** ⚠️ gap [A→B] = X mm (floor: Y mm)
+
+Then ask, depending on the result:
 
 - **All checks pass:** *"Analytical check passes. Apply the change and run the simulation and the agreed analysis?"*
 - **A hard limit fails** (collision floor, bounds, a measured flux below the floor, any limit from the plan): *"This breaks [limit]. Adjust the value or cancel?"* Never offer to go ahead. If the user wants another limit, change the plan first.
@@ -299,9 +293,8 @@ Call `3doptix_simulation_run`, then `3doptix_simulation_analyze` with `raysUrl` 
 
 ### Step G — Present Iteration Result
 
-```
-Metric | Previous | Predicted | Simulated | Delta | Target | Status
-```
+| Metric | Previous | Predicted | Simulated | Delta | Target | Status |
+|---|---|---|---|---|---|---|
 
 Also report:
 - Collision map: all gaps PASS (or flag any new risks)
@@ -359,21 +352,20 @@ When multiple metrics are failing, address them in this order. Never skip a fail
 
 ## Phase F — Final Summary
 
-```
-OPTIMIZATION SUMMARY — [Setup Name]
+**Optimization summary: [Setup Name]**
 
-Metric    | Baseline | Final | Target | Status
-──────────────────────────────────────────────
-[FOM 1]   | [val]    | [val] | [val]  | PASS/FAIL
-[FOM 2]   | ...
-──────────────────────────────────────────────
-Changes made:
-  [Component] [DOF]: [old] → [new]  (iteration N)
-  ...
+| Metric | Baseline | Final | Target | Status |
+|---|---|---|---|---|
+| [FOM 1] | [val] | [val] | [val] | PASS/FAIL |
+| [FOM 2] | ... | | | |
 
-Total iterations: X  |  Simulation runs: X  |  Blocked collisions: X
-Min element gap (final): X mm  |  All hard constraints: PASS / FAIL
-```
+**Changes made:**
+
+- [Component] [DOF]: [old] → [new] (iteration N)
+- ...
+
+**Totals:** iterations: X, simulation runs: X, blocked collisions: X. Min element gap (final): X mm. All hard constraints:
+PASS / FAIL.
 
 - Re-share the widget URL for the final layout.
 - Offer to undo what you added for the measurement: restore `visCount`, and delete the reference detector (with confirmation).
